@@ -16,6 +16,10 @@ Route::get('/categories/id/{id}', [CategoryController::class, 'showById'])->wher
 Route::get('/categories/{slug}', [CategoryController::class, 'show']);
 
 Route::get('/brands', [BrandController::class, 'index']);
+Route::get('/brands/id/{id}', [BrandController::class, 'showById'])->whereNumber('id');
+Route::get('/brands/{slug}', [BrandController::class, 'show']);
+Route::get('/brands/id/{id}', [BrandController::class, 'showById'])->whereNumber('id');
+Route::get('/brands/{slug}', [BrandController::class, 'show']);
 
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/id/{id}', [ProductController::class, 'showById'])->whereNumber('id');
