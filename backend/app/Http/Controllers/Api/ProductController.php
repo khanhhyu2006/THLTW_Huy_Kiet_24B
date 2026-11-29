@@ -6,15 +6,25 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Schema;
 
 class ProductController extends Controller
 {
-    // Lấy sản phẩm đang hiển thị, mới nhất trước, mỗi trang tối đa 12 mục.
-    public function index(): AnonymousResourceCollection
+    private const DEFAULT_PER_PAGE = 12;
+
+    private const MAX_PER_PAGE = 100;
+
+    // Lấy sản phẩm đang hiển thị, mới nhất trước, mặc định 12 mục mỗi trang.
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $products = $this->visibleProducts()->latest('id')->paginate(12);
+        $perPage = $this->resolvePerPage($request);
+
+        $products = $this->visibleProducts()
+            ->latest('id')
+            ->paginate($perPage)
+            ->withQueryString();
 
         return ProductResource::collection($products);
     }
@@ -36,5 +46,17 @@ class ProductController extends Controller
     {
         return Product::active()
             ->when(Schema::hasColumn('products', 'deleted_at'), fn ($query) => $query->whereNull('deleted_at'));
+    }
+
+    // Đọc tham số per_page an toàn, mặc định 12 mục mỗi trang.
+    private function resolvePerPage(Request $request): int
+    {
+        $perPage = (int) $request->query('per_page', self::DEFAULT_PER_PAGE);
+
+        if ($perPage < 1) {
+            return self::DEFAULT_PER_PAGE;
+        }
+
+        return min($perPage, self::MAX_PER_PAGE);
     }
 }

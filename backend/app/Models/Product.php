@@ -4,15 +4,33 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
     protected $fillable = ['category_id', 'brand_id', 'name', 'slug', 'price', 'status'];
 
-    // Giữ giá tiền ở dạng chuỗi thập phân có hai chữ số.
+    // Ép kiểu khóa ngoại, trạng thái và giữ giá tiền ở dạng chuỗi thập phân có hai chữ số.
     protected function casts(): array
     {
-        return ['price' => 'decimal:2'];
+        return [
+            'category_id' => 'integer',
+            'brand_id' => 'integer',
+            'price' => 'decimal:2',
+            'status' => 'integer',
+        ];
+    }
+
+    // Lấy danh mục của sản phẩm.
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    // Lấy thương hiệu của sản phẩm.
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
     }
 
     // Lọc sản phẩm có status = 1.

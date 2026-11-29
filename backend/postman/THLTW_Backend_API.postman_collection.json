@@ -1,0 +1,1256 @@
+{
+    "info": {
+        "_postman_id": "d24b9a10-6f4e-4b3a-9c5e-11b8f0a24b02",
+        "name": "THLTW Backend API - Categories, Brands & Products",
+        "description": "Bộ sưu tập Postman tổng hợp đầy đủ 9 API đọc công khai cho cả Người 1 (Categories: danh sách phân trang, chi tiết theo slug/ID; Products: chi tiết theo slug/ID) và Người 2 (Brands: danh sách phân trang, chi tiết theo slug/ID; Products: danh sách phân trang).\n\nHướng dẫn nhanh:\n1. Chạy server Laravel trong thư mục backend (`php artisan serve`).\n2. Import file này vào Postman.\n3. Bấm Run Collection: các request danh sách sẽ tự động lưu `category_id`, `category_slug`, `brand_id`, `brand_slug`, `product_id`, `product_slug` vào biến collection để các request chi tiết chạy khớp với cả CSDL `quanly_phukien` lẫn dữ liệu seed mẫu (`ApiPracticeSeeder`).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000",
+            "type": "string"
+        },
+        {
+            "key": "category_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "category_slug",
+            "value": "dien-thoai",
+            "type": "string"
+        },
+        {
+            "key": "hidden_category_slug",
+            "value": "danh-muc-an",
+            "type": "string"
+        },
+        {
+            "key": "brand_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "brand_slug",
+            "value": "anker",
+            "type": "string"
+        },
+        {
+            "key": "hidden_brand_slug",
+            "value": "thuong-hieu-an",
+            "type": "string"
+        },
+        {
+            "key": "product_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "product_slug",
+            "value": "tai-nghe-mau-15",
+            "type": "string"
+        },
+        {
+            "key": "hidden_product_slug",
+            "value": "tai-nghe-mau-16",
+            "type": "string"
+        },
+        {
+            "key": "invalid_id",
+            "value": "999999",
+            "type": "string"
+        },
+        {
+            "key": "invalid_slug",
+            "value": "khong-co-that",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "1. Categories (Người 1)",
+            "description": "3 API của Người 1: danh sách phân trang, chi tiết theo slug và chi tiết theo ID.",
+            "item": [
+                {
+                    "name": "GET Danh sách danh mục phân trang (trang 1)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Có cấu trúc phân trang chuẩn (data, links, meta)', function () {",
+                                    "    pm.expect(body).to.have.property('data').that.is.an('array');",
+                                    "    pm.expect(body).to.have.property('links').that.is.an('object');",
+                                    "    pm.expect(body).to.have.property('meta').that.is.an('object');",
+                                    "    pm.expect(body.meta.current_page).to.eql(1);",
+                                    "    pm.expect(body.meta.per_page).to.eql(12);",
+                                    "});",
+                                    "",
+                                    "pm.test('Không lộ danh mục ẩn và có đủ trường công khai', function () {",
+                                    "    const hiddenSlug = pm.collectionVariables.get('hidden_category_slug');",
+                                    "    body.data.forEach(function (item) {",
+                                    "        pm.expect(item).to.include.all.keys('id', 'name', 'slug');",
+                                    "        pm.expect(item.slug).to.not.eql(hiddenSlug);",
+                                    "    });",
+                                    "});",
+                                    "",
+                                    "if (body.data.length > 0) {",
+                                    "    pm.collectionVariables.set('category_id', String(body.data[0].id));",
+                                    "    pm.collectionVariables.set('category_slug', String(body.data[0].slug));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Danh sách danh mục phân trang (trang 2)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Đang ở trang 2 với cấu trúc phân trang hợp lệ', function () {",
+                                    "    pm.expect(body.data).to.be.an('array');",
+                                    "    pm.expect(body.meta.current_page).to.eql(2);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories?page=2",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết danh mục theo slug (200)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Trả đúng danh mục theo slug', function () {",
+                                    "    pm.expect(body).to.have.property('data');",
+                                    "    pm.expect(body.data).to.include.all.keys('id', 'name', 'slug');",
+                                    "    pm.expect(body.data.slug).to.eql(pm.collectionVariables.get('category_slug'));",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories/{{category_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories",
+                                "{{category_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết danh mục theo slug không tồn tại (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 404 JSON', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories/{{invalid_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories",
+                                "{{invalid_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết danh mục bị ẩn theo slug (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Danh mục ẩn trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories/{{hidden_category_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories",
+                                "{{hidden_category_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết danh mục theo ID (200)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Trả đúng danh mục theo ID', function () {",
+                                    "    pm.expect(body).to.have.property('data');",
+                                    "    pm.expect(String(body.data.id)).to.eql(String(pm.collectionVariables.get('category_id')));",
+                                    "    pm.expect(body.data).to.include.all.keys('id', 'name', 'slug');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories/id/{{category_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories",
+                                "id",
+                                "{{category_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết danh mục theo ID không tồn tại (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories/id/{{invalid_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories",
+                                "id",
+                                "{{invalid_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết danh mục theo ID không hợp lệ (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('ID không phải số trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories/id/abc",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories",
+                                "id",
+                                "abc"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "2. Brands (Người 2)",
+            "description": "3 API của Người 2: danh sách thương hiệu phân trang, chi tiết theo slug và chi tiết theo ID.",
+            "item": [
+                {
+                    "name": "GET Danh sách thương hiệu phân trang (trang 1)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Có cấu trúc phân trang chuẩn (data, links, meta)', function () {",
+                                    "    pm.expect(body).to.have.property('data').that.is.an('array');",
+                                    "    pm.expect(body).to.have.property('links').that.is.an('object');",
+                                    "    pm.expect(body).to.have.property('meta').that.is.an('object');",
+                                    "    pm.expect(body.meta.current_page).to.eql(1);",
+                                    "    pm.expect(body.meta.per_page).to.eql(12);",
+                                    "});",
+                                    "",
+                                    "pm.test('Chỉ trả trường công khai và không lộ thương hiệu ẩn', function () {",
+                                    "    const hiddenSlug = pm.collectionVariables.get('hidden_brand_slug');",
+                                    "    body.data.forEach(function (item) {",
+                                    "        pm.expect(Object.keys(item).sort()).to.eql(['id', 'name', 'slug']);",
+                                    "        pm.expect(item.slug).to.not.eql(hiddenSlug);",
+                                    "    });",
+                                    "});",
+                                    "",
+                                    "if (body.data.length > 0) {",
+                                    "    pm.collectionVariables.set('brand_id', String(body.data[0].id));",
+                                    "    pm.collectionVariables.set('brand_slug', String(body.data[0].slug));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Danh sách thương hiệu phân trang (trang 2)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Đang ở trang 2 với cấu trúc phân trang hợp lệ', function () {",
+                                    "    pm.expect(body.data).to.be.an('array');",
+                                    "    pm.expect(body.meta.current_page).to.eql(2);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands?page=2",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Danh sách thương hiệu phân trang tùy chỉnh per_page",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200 với per_page = 5', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "    const body = pm.response.json();",
+                                    "    pm.expect(body.meta.per_page).to.eql(5);",
+                                    "    pm.expect(body.data.length).to.be.at.most(5);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands?per_page=5&page=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands"
+                            ],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "5"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết thương hiệu theo slug (200)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Trả đúng thương hiệu theo slug', function () {",
+                                    "    pm.expect(body).to.have.property('data');",
+                                    "    pm.expect(Object.keys(body.data).sort()).to.eql(['id', 'name', 'slug']);",
+                                    "    pm.expect(body.data.slug).to.eql(pm.collectionVariables.get('brand_slug'));",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands/{{brand_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands",
+                                "{{brand_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết thương hiệu theo slug không tồn tại (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 404 JSON', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands/{{invalid_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands",
+                                "{{invalid_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết thương hiệu bị ẩn theo slug (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Thương hiệu ẩn trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands/{{hidden_brand_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands",
+                                "{{hidden_brand_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết thương hiệu theo ID (200)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Trả đúng thương hiệu theo ID', function () {",
+                                    "    pm.expect(body).to.have.property('data');",
+                                    "    pm.expect(String(body.data.id)).to.eql(String(pm.collectionVariables.get('brand_id')));",
+                                    "    pm.expect(Object.keys(body.data).sort()).to.eql(['id', 'name', 'slug']);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands/id/{{brand_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands",
+                                "id",
+                                "{{brand_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết thương hiệu theo ID không tồn tại (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands/id/{{invalid_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands",
+                                "id",
+                                "{{invalid_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết thương hiệu theo ID không hợp lệ (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('ID không phải số trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/brands/id/abc",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "brands",
+                                "id",
+                                "abc"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "3. Products (Người 2: Danh sách + Người 1: Chi tiết)",
+            "description": "Danh sách phân trang do Người 2 phụ trách; chi tiết theo slug và theo ID do Người 1 phụ trách.",
+            "item": [
+                {
+                    "name": "GET Danh sách sản phẩm phân trang (trang 1) [Người 2]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Có cấu trúc phân trang chuẩn (data, links, meta)', function () {",
+                                    "    pm.expect(body).to.have.property('data').that.is.an('array');",
+                                    "    pm.expect(body).to.have.property('links').that.is.an('object');",
+                                    "    pm.expect(body).to.have.property('meta').that.is.an('object');",
+                                    "    pm.expect(body.meta.current_page).to.eql(1);",
+                                    "    pm.expect(body.meta.per_page).to.eql(12);",
+                                    "});",
+                                    "",
+                                    "pm.test('Sắp xếp theo ID giảm dần, đúng trường và không lộ sản phẩm ẩn', function () {",
+                                    "    const hiddenSlug = pm.collectionVariables.get('hidden_product_slug');",
+                                    "    for (let i = 0; i < body.data.length; i++) {",
+                                    "        const item = body.data[i];",
+                                    "        pm.expect(Object.keys(item).sort()).to.eql(['id', 'name', 'price', 'slug']);",
+                                    "        pm.expect(item.slug).to.not.eql(hiddenSlug);",
+                                    "        if (i > 0) {",
+                                    "            pm.expect(Number(body.data[i - 1].id)).to.be.above(Number(item.id));",
+                                    "        }",
+                                    "    }",
+                                    "});",
+                                    "",
+                                    "if (body.data.length > 0) {",
+                                    "    pm.collectionVariables.set('product_id', String(body.data[0].id));",
+                                    "    pm.collectionVariables.set('product_slug', String(body.data[0].slug));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Danh sách sản phẩm phân trang (trang 2) [Người 2]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Đang ở trang 2 với cấu trúc phân trang hợp lệ', function () {",
+                                    "    pm.expect(body.data).to.be.an('array');",
+                                    "    pm.expect(body.meta.current_page).to.eql(2);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products?page=2",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Danh sách sản phẩm phân trang tùy chỉnh per_page [Người 2]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200 với per_page = 5', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "    const body = pm.response.json();",
+                                    "    pm.expect(body.meta.per_page).to.eql(5);",
+                                    "    pm.expect(body.data.length).to.be.at.most(5);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products?per_page=5&page=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products"
+                            ],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "5"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết sản phẩm theo slug (200) [Người 1]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Trả đúng sản phẩm theo slug', function () {",
+                                    "    pm.expect(body).to.have.property('data');",
+                                    "    pm.expect(Object.keys(body.data).sort()).to.eql(['id', 'name', 'price', 'slug']);",
+                                    "    pm.expect(body.data.slug).to.eql(pm.collectionVariables.get('product_slug'));",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products/{{product_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products",
+                                "{{product_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết sản phẩm theo slug không tồn tại (404) [Người 1]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 404 JSON', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products/{{invalid_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products",
+                                "{{invalid_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết sản phẩm bị ẩn theo slug (404) [Người 1]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Sản phẩm ẩn trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products/{{hidden_product_slug}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products",
+                                "{{hidden_product_slug}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết sản phẩm theo ID (200) [Người 1]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.json();",
+                                    "pm.test('Trả đúng sản phẩm theo ID', function () {",
+                                    "    pm.expect(body).to.have.property('data');",
+                                    "    pm.expect(String(body.data.id)).to.eql(String(pm.collectionVariables.get('product_id')));",
+                                    "    pm.expect(Object.keys(body.data).sort()).to.eql(['id', 'name', 'price', 'slug']);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products/id/{{product_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products",
+                                "id",
+                                "{{product_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết sản phẩm theo ID không tồn tại (404) [Người 1]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products/id/{{invalid_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products",
+                                "id",
+                                "{{invalid_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GET Chi tiết sản phẩm theo ID không hợp lệ (404) [Người 1]",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('ID không phải số trả về HTTP 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/products/id/abc",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products",
+                                "id",
+                                "abc"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ]
+}
