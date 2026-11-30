@@ -29,7 +29,7 @@ class CategoryController extends Controller
         return new CategoryResource($category);
     }
 
-    // Tra danh mục công khai bằng khóa chính.
+    // Tra danh muc bang id
     public function showById(string $id): CategoryResource
     {
         return new CategoryResource(Category::active()->findOrFail($id));

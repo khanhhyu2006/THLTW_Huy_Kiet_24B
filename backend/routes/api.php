@@ -11,6 +11,9 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::prefix('admin')->group(function () {
+    Route::apiResource('categories', CategoryController::class);
+});
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/id/{id}', [CategoryController::class, 'showById'])->whereNumber('id');
 Route::get('/categories/{slug}', [CategoryController::class, 'show']);
