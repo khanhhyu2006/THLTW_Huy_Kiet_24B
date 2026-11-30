@@ -8,7 +8,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
-    protected $fillable = ['category_id', 'brand_id', 'name', 'slug', 'price', 'status'];
+    protected $fillable = [
+        'category_id',
+        'brand_id',
+        'name',
+        'slug',
+        'material',
+        'gender',
+        'price',
+        'sale_price',
+        'stock',
+        'thumbnail',
+        'description',
+        'is_featured',
+        'status',
+    ];
 
     // Ép kiểu khóa ngoại, trạng thái và giữ giá tiền ở dạng chuỗi thập phân có hai chữ số.
     protected function casts(): array
@@ -17,6 +31,9 @@ class Product extends Model
             'category_id' => 'integer',
             'brand_id' => 'integer',
             'price' => 'decimal:2',
+            'sale_price' => 'decimal:2',
+            'stock' => 'integer',
+            'is_featured' => 'integer',
             'status' => 'integer',
         ];
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
@@ -24,3 +25,8 @@ Route::get('/brands/{slug}', [BrandController::class, 'show']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/id/{id}', [ProductController::class, 'showById'])->whereNumber('id');
 Route::get('/products/{slug}', [ProductController::class, 'show']);
+
+// ----- QUẢN TRỊ -----
+Route::prefix('admin')->group(function () {
+    Route::apiResource('products', AdminProductController::class);
+});
