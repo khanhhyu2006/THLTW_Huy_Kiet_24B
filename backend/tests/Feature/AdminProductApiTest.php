@@ -45,6 +45,9 @@ class AdminProductApiTest extends TestCase
                     'status',
                     'category' => ['id', 'name', 'slug'],
                     'brand' => ['id', 'name', 'slug'],
+                    'created_at',
+                    'updated_at',
+                    'deleted_at',
                 ]],
             ]);
 
@@ -138,7 +141,163 @@ class AdminProductApiTest extends TestCase
             ->assertJsonValidationErrors(['slug']);
     }
 
-    public function test_admin_products_destroy_blocks_referenced_products_and_deletes_unreferenced(): void
+    public function test_admin_products_destroy_soft_deletes_and_hides_from_active_and_public_endpoints(): void
+    {
+        Schema::create('order_items', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+        });
+
+        Schema::create('stock_transaction_items', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+        });
+
+        $inOrder = Product::where('slug', 'tai-nghe-mau-1')->firstOrFail();
+        $inStock = Product::where('slug', 'tai-nghe-mau-2')->firstOrFail();
+        $unreferenced = Product::where('slug', 'tai-nghe-mau-3')->firstOrFail();
+        $brand = Brand::where('slug', 'anker')->firstOrFail();
+
+        DB::table('order_items')->insert(['product_id' => $inOrder->id]);
+        DB::table('stock_transaction_items')->insert(['product_id' => $inStock->id]);
+
+        // Xóa mềm cho phép ẩn cả sản phẩm đã từng nằm trong đơn hàng/phiếu kho mà không mất lịch sử.
+        foreach ([$inOrder, $inStock, $unreferenced] as $product) {
+            $this->deleteJson("/api/admin/products/{$product->id}")
+                ->assertOk()
+                ->assertJsonPath('message', 'Đã xóa mềm sản phẩm.');
+
+            $this->assertSoftDeleted('products', ['id' => $product->id]);
+        }
+
+        // Sản phẩm đã xóa mềm không còn xuất hiện ở danh sách hoạt động, chi tiết/sửa/xóa và API công khai.
+        $this->getJson('/api/admin/products')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 13);
+
+        $this->getJson("/api/admin/products/{$unreferenced->id}")->assertNotFound();
+        $this->putJson("/api/admin/products/{$unreferenced->id}", [
+            'category_id' => $unreferenced->category_id,
+            'brand_id' => $unreferenced->brand_id,
+            'name' => 'Không được cập nhật',
+            'price' => 300000,
+        ])->assertNotFound();
+        $this->deleteJson("/api/admin/products/{$unreferenced->id}")->assertNotFound();
+
+        $this->getJson('/api/products')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 12);
+        $this->getJson("/api/products/{$unreferenced->slug}")->assertNotFound();
+        $this->getJson("/api/products/id/{$unreferenced->id}")->assertNotFound();
+
+        // Số lượng sản phẩm của thương hiệu không tính các sản phẩm đã xóa mềm.
+        $this->getJson("/api/admin/brands/{$brand->id}")
+            ->assertOk()
+            ->assertJsonPath('data.products_count', 13);
+
+        // Không cho phép tạo trùng slug với sản phẩm đang nằm trong thùng rác (tránh lỗi unique CSDL).
+        $this->postJson('/api/admin/products', [
+            'category_id' => $unreferenced->category_id,
+            'brand_id' => $unreferenced->brand_id,
+            'name' => 'Sản phẩm trùng slug thùng rác',
+            'slug' => $unreferenced->slug,
+            'price' => 250000,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['slug']);
+    }
+
+    public function test_admin_products_trashed_lists_and_filters_soft_deleted_products(): void
+    {
+        $category = Category::where('slug', 'tai-nghe')->firstOrFail();
+        $brand = Brand::where('slug', 'anker')->firstOrFail();
+
+        $first = Product::where('slug', 'tai-nghe-mau-1')->firstOrFail();
+        $second = Product::where('slug', 'tai-nghe-mau-16')->firstOrFail();
+
+        $first->delete();
+        DB::table('products')->where('id', $first->id)->update(['deleted_at' => now()->subMinute()]);
+        $second->delete();
+
+        $this->getJson('/api/admin/products/trashed')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.slug', 'tai-nghe-mau-16')
+            ->assertJsonPath('data.1.slug', 'tai-nghe-mau-1')
+            ->assertJsonStructure([
+                'data' => [[
+                    'id',
+                    'name',
+                    'slug',
+                    'price',
+                    'category_id',
+                    'brand_id',
+                    'status',
+                    'category' => ['id', 'name', 'slug'],
+                    'brand' => ['id', 'name', 'slug'],
+                    'deleted_at',
+                ]],
+            ]);
+
+        $this->getJson("/api/admin/products/trashed?keyword=mẫu+16&category_id={$category->id}&brand_id={$brand->id}&status=0")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'tai-nghe-mau-16');
+
+        $this->getJson('/api/admin/products/trashed?all=1')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+
+        $this->getJson('/api/admin/products/trashed?per_page=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.per_page', 1);
+    }
+
+    public function test_admin_products_restore_recovers_soft_deleted_product(): void
+    {
+        $active = Product::where('slug', 'tai-nghe-mau-13')->firstOrFail();
+        $viaPost = Product::where('slug', 'tai-nghe-mau-15')->firstOrFail();
+        $viaPatch = Product::where('slug', 'tai-nghe-mau-14')->firstOrFail();
+
+        $viaPost->delete();
+        $viaPatch->delete();
+
+        // Khôi phục bằng POST.
+        $this->postJson("/api/admin/products/{$viaPost->id}/restore")
+            ->assertOk()
+            ->assertJsonPath('message', 'Khôi phục sản phẩm thành công.')
+            ->assertJsonPath('data.id', $viaPost->id)
+            ->assertJsonPath('data.deleted_at', null)
+            ->assertJsonPath('data.category.id', $viaPost->category_id)
+            ->assertJsonPath('data.brand.id', $viaPost->brand_id);
+
+        $this->assertNotSoftDeleted('products', ['id' => $viaPost->id]);
+        $this->getJson("/api/admin/products/{$viaPost->id}")->assertOk();
+        $this->getJson("/api/products/{$viaPost->slug}")->assertOk();
+
+        // Khôi phục bằng PATCH.
+        $this->patchJson("/api/admin/products/{$viaPatch->id}/restore")
+            ->assertOk()
+            ->assertJsonPath('message', 'Khôi phục sản phẩm thành công.')
+            ->assertJsonPath('data.deleted_at', null);
+
+        $this->assertNotSoftDeleted('products', ['id' => $viaPatch->id]);
+
+        $this->getJson('/api/admin/products/trashed')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        // Sản phẩm chưa xóa mềm -> 422; không tồn tại hoặc ID sai định dạng -> 404.
+        $this->postJson("/api/admin/products/{$active->id}/restore")
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Sản phẩm chưa bị xóa mềm.');
+
+        $this->postJson('/api/admin/products/999999/restore')->assertNotFound();
+        $this->postJson('/api/admin/products/abc/restore')->assertNotFound();
+    }
+
+    public function test_admin_products_force_delete_blocks_referenced_products_and_permanently_deletes_unreferenced(): void
     {
         Schema::create('order_items', function (Blueprint $table): void {
             $table->id();
@@ -157,19 +316,29 @@ class AdminProductApiTest extends TestCase
         DB::table('order_items')->insert(['product_id' => $inOrder->id]);
         DB::table('stock_transaction_items')->insert(['product_id' => $inStock->id]);
 
-        $this->deleteJson("/api/admin/products/{$inOrder->id}")
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'Không thể xóa: sản phẩm đang có trong đơn hàng.');
+        $inOrder->delete();
+        $inStock->delete();
+        $deletable->delete();
 
-        $this->deleteJson("/api/admin/products/{$inStock->id}")
+        $this->deleteJson("/api/admin/products/{$inOrder->id}/force")
             ->assertUnprocessable()
-            ->assertJsonPath('message', 'Không thể xóa: sản phẩm đang có trong phiếu nhập/xuất kho.');
+            ->assertJsonPath('message', 'Không thể xóa vĩnh viễn: sản phẩm đang có trong đơn hàng.');
+        $this->assertSoftDeleted('products', ['id' => $inOrder->id]);
 
-        $this->deleteJson("/api/admin/products/{$deletable->id}")
+        $this->deleteJson("/api/admin/products/{$inStock->id}/force")
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Không thể xóa vĩnh viễn: sản phẩm đang có trong phiếu nhập/xuất kho.');
+        $this->assertSoftDeleted('products', ['id' => $inStock->id]);
+
+        $this->deleteJson("/api/admin/products/{$deletable->id}/force")
             ->assertOk()
-            ->assertJsonPath('message', 'Đã xóa sản phẩm.');
-
+            ->assertJsonPath('message', 'Đã xóa vĩnh viễn sản phẩm.');
         $this->assertDatabaseMissing('products', ['id' => $deletable->id]);
+
+        // Gọi xóa vĩnh viễn lại lần nữa hoặc ID không tồn tại -> 404.
+        $this->deleteJson("/api/admin/products/{$deletable->id}/force")->assertNotFound();
+        $this->deleteJson('/api/admin/products/999999/force')->assertNotFound();
+        $this->deleteJson('/api/admin/products/abc/force')->assertNotFound();
     }
 
     public function test_admin_products_work_with_extended_quanly_phukien_columns(): void
@@ -182,7 +351,6 @@ class AdminProductApiTest extends TestCase
             $table->string('thumbnail', 255)->nullable();
             $table->longText('description')->nullable();
             $table->boolean('is_featured')->default(false);
-            $table->timestamp('deleted_at')->nullable();
         });
 
         $category = Category::where('slug', 'tai-nghe')->firstOrFail();
