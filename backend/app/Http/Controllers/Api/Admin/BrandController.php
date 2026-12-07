@@ -70,5 +70,62 @@ class BrandController extends Controller
     }
 
     
-  
+    // xoa mem thuong hieu (soft delete)
+    public function softDelete(Brand $brand): JsonResponse
+    {
+        // Kiểm tra xem thương hiệu có sản phẩm liên quan hay không trước khi xóa.
+       if ($brand->products()->exists()) {
+            return response()->json(['message' => 'Không thể xóa thương hiệu này vì vẫn còn sản phẩm liên quan.'], 400);
+        }
+
+        $brand->delete();
+
+        return response()->json(['message' => 'Thương hiệu đã được xóa thành công.']);
+    }
+    // danh sach cac thuong hieu da xoa mem
+    public function trash(Request $request): AnonymousResourceCollection
+    {
+        // Lấy danh sách các thương hiệu đã bị xóa mềm (soft deleted)
+        $query =Brand ::onlyTrashed() //onlyTrashed() chỉ lấy các bản ghi đã bị xóa mềm
+            ->withCount($this->productsCountConstraint())
+            ->when($request->filled('keyword'), fn ($q) => $q->where('name', 'like', '%' . $request->input('keyword') . '%'))
+            ->orderByDesc('deleted_at');
+            $perPage = max(1, min($request->integer('per_page', 10), 50));
+        $brands = $query->paginate($perPage)->withQueryString();
+        return BrandResource::collection($query->paginate($perPage)->withQueryString());
+
+
+    }
+    // khoi phuc thuong hieu da xoa mem
+    public function restore(int $id): JsonResponse
+    {
+        $brand = Brand::onlyTrashed()->find($id);
+        $Brand = response();
+        if (!$brand) {
+            return response()->json(['message' => 'Không tìm thấy thương hiệu đã xóa mềm.'], 404);
+        }
+
+        $brand->restore();
+
+        return response()->json(['message' => 'Thương hiệu đã được khôi phục thành công.']);
+
+    }
+    // xoa vinh vien thuong hieu (force delete)
+    public function destroy(int $id): JsonResponse
+    {
+        $brand = Brand::onlyTrashed()->find($id);
+
+        if (!$brand) {
+            return response()->json(['message' => 'Không tìm thấy thương hiệu đã xóa mềm.'], 404);
+        }
+
+        // Kiểm tra xem thương hiệu có sản phẩm liên quan hay không trước khi xóa vĩnh viễn.
+        if ($brand->products()->exists()) {
+            return response()->json(['message' => 'Không thể xóa vĩnh viễn thương hiệu này vì vẫn còn sản phẩm liên quan.'], 400);
+        }
+
+        $brand->forceDelete();
+
+        return response()->json(['message' => 'Thương hiệu đã được xóa vĩnh viễn thành công.']);
+    }
 }
