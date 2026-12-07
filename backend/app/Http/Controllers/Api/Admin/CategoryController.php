@@ -68,13 +68,11 @@ class CategoryController extends Controller
             ->additional(['message' => 'Danh mục đã được cập nhật thành công.'])
             ->response();
     }
-
-
     // xoa mem danh mục (soft delete)
     public function softDelete(Category $category): JsonResponse
     {
         // Không xóa danh mục cha khi còn danh mục con
-        if ($category->children()->exists()) { 
+        if ($category->children()->exists()) {
             return response()->json(['message' => 'Không thể xóa danh mục vì nó có danh mục con.'], 400);
         }
 
