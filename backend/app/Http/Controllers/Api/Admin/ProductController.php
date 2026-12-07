@@ -91,4 +91,6 @@ class ProductController extends Controller
 
         return response()->json(['message' => 'Đã xóa sản phẩm.']);
     }
+
+    
 }
