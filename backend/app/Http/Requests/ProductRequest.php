@@ -33,6 +33,7 @@ class ProductRequest extends FormRequest
      */
     public function rules(): array
     {
+        
         // Khi sửa: lấy id sản phẩm từ route {product} để bỏ qua chính nó khi kiểm tra unique slug.
         // Khi thêm mới: route không có {product} nên $id = null.
         $product = $this->route('product');
