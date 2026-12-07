@@ -55,7 +55,7 @@ class ProductController extends Controller
 
         if ($perPage < 1) {
             return self::DEFAULT_PER_PAGE;
-        }
+        } 
 
         return min($perPage, self::MAX_PER_PAGE);
     }
