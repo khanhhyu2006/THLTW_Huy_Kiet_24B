@@ -63,7 +63,7 @@ class BrandController extends Controller
     {
         $this->abortIfSoftDeleted($brand);
 
-        $brand->update($this->filterBrandColumns($request->validated()));
+        $brand->update($                                                                                                                                                                                                                                                                                    this->filterBrandColumns($request->validated()));
 
         return (new BrandResource($brand->refresh()->loadCount($this->productsCountConstraint())))
             ->additional(['message' => 'Cập nhật thương hiệu thành công.']);

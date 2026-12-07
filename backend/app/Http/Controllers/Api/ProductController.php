@@ -8,7 +8,6 @@ use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Schema;
 
 class ProductController extends Controller
 {
@@ -41,11 +40,10 @@ class ProductController extends Controller
         return new ProductResource($this->visibleProducts()->findOrFail($id));
     }
 
-    // Dùng chung bộ lọc hiển thị cho danh sách và chi tiết.
+    // Dùng chung bộ lọc hiển thị cho danh sách và chi tiết (SoftDeletes tự loại bản ghi đã xóa mềm).
     private function visibleProducts(): Builder
     {
-        return Product::active()
-            ->when(Schema::hasColumn('products', 'deleted_at'), fn ($query) => $query->whereNull('deleted_at'));
+        return Product::active();
     }
 
     // Đọc tham số per_page an toàn, mặc định 12 mục mỗi trang.
