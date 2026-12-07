@@ -22,6 +22,8 @@ class BrandController extends Controller
             ->when(Schema::hasColumn('brands', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
             ->when($request->filled('keyword'), fn ($q) => $q->where('name', 'like', '%' . $request->input('keyword') . '%'))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->integer('status')))
+            // ko lay nhung thuong hieu da xoa mem (soft delete)
+            ->when(method_exists(Brand::class, 'bootSoftDeletes'), fn ($q) => $q->whereNull('deleted_at'))
             ->orderByDesc('id');
 
         // ?all=1 -> trả toàn bộ danh sách không phân trang (dùng cho ô chọn thương hiệu).
@@ -70,6 +72,7 @@ class BrandController extends Controller
     }
 
     
+
     // xoa mem thuong hieu (soft delete)
     public function softDelete(Brand $brand): JsonResponse
     {
@@ -77,7 +80,6 @@ class BrandController extends Controller
        if ($brand->products()->exists()) {
             return response()->json(['message' => 'Không thể xóa thương hiệu này vì vẫn còn sản phẩm liên quan.'], 400);
         }
-
         $brand->delete();
 
         return response()->json(['message' => 'Thương hiệu đã được xóa thành công.']);
@@ -86,8 +88,8 @@ class BrandController extends Controller
     public function trash(Request $request): AnonymousResourceCollection
     {
         // Lấy danh sách các thương hiệu đã bị xóa mềm (soft deleted)
-        $query =Brand ::onlyTrashed() //onlyTrashed() chỉ lấy các bản ghi đã bị xóa mềm
-            ->withCount($this->productsCountConstraint())
+        $query =Brand ::onlyTrashed()
+            ->withCount($this->productsCountConstraint())//pr
             ->when($request->filled('keyword'), fn ($q) => $q->where('name', 'like', '%' . $request->input('keyword') . '%'))
             ->orderByDesc('deleted_at');
             $perPage = max(1, min($request->integer('per_page', 10), 50));

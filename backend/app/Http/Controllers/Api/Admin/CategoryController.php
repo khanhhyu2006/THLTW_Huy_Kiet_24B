@@ -23,6 +23,8 @@ class CategoryController extends Controller
             ->when($request->filled('status'), fn($q) =>
                 $q->where('status', $request->input('status'))
             )
+            // ko lay nhung danh muc da xoa mem (soft delete)
+            ->when(method_exists(Category::class, 'bootSoftDeletes'), fn($q) => $q->whereNull('deleted_at'))
             ->orderBy('id', 'desc');
 
         // ?all=1 -> trả toàn bộ (dùng cho ô chọn danh mục cha)
@@ -81,6 +83,7 @@ class CategoryController extends Controller
             return response()->json(['message' => 'Không thể xóa danh mục vì nó có sản phẩm liên quan.'], 400);
         }
 
+
         $category->delete();
 
         return response()->json(['message' => 'Danh mục đã được xóa mềm thành công.'], 200);
@@ -89,34 +92,33 @@ class CategoryController extends Controller
     // danh sach danh muc da xoa mem
     public function trash(Request $request): AnonymousResourceCollection
     {
-        $query = Category::onlyTrashed() //onlyTrashed() chỉ lấy các bản ghi đã bị xóa mềm
-            ->with('parent') // Lấy thông tin danh mục cha (nếu có) cho các danh mục đã xóa mềm
-            ->when($request->filled('keyword'), fn($q) => // Lọc theo từ khóa tìm kiếm
-                $q->where('name', 'like', '%' . $request->input('keyword') . '%') // Tìm kiếm theo tên danh mục
+        $query = Category::onlyTrashed() 
+            ->with('parent') 
+            ->when($request->filled('keyword'), fn($q) => 
+                $q->where('name', 'like', '%' . $request->input('keyword') . '%') 
             )
-            ->orderBy('deleted_at', 'desc'); // Sắp xếp theo thời gian xóa mềm (mới nhất lên đầu)
+            ->orderBy('deleted_at', 'desc'); 
 
         // Giới hạn phân trang
         $perPage = max(1, min($request->integer('per_page', 12), 100));
-        $categories = $query->paginate($perPage)->withQueryString(); // Giữ nguyên các tham số truy vấn trong URL khi phân trang
+        $categories = $query->paginate($perPage)->withQueryString(); 
 
         return CategoryResource::collection($categories);
     }
     // khôi phục danh mục đã xóa mềm
     public function restore(int $id): JsonResponse
     {
-        $category = Category::onlyTrashed()->findOrFail($id); //onlyTrashed() chỉ lấy các bản ghi đã bị xóa mềm, findOrFail() tìm kiếm theo id và ném ra lỗi nếu không tìm thấy
-        // Nếu danh mục có danh mục cha đã bị xóa mềm, khôi phục danh mục cha trước khi khôi phục danh mục hiện tại
+        $category = Category::onlyTrashed()->findOrFail($id);  
         if(category->parent_id) 
             {
-                $trashParent = Category::onlyTrashed()->find($category->parent_id); // Tìm danh mục cha đã bị xóa mềm theo parent_id
-                if($trashParent) // Nếu tìm thấy danh mục cha đã bị xóa mềm, khôi phục danh mục cha trước khi khôi phục danh mục hiện tại
+                $trashParent = Category::onlyTrashed()->find($category->parent_id); 
+                if($trashParent) 
                 {
-                    $trashParent->restore(); // Khôi phục danh mục cha
+                    $trashParent->restore();
                 }
             }
-                $category->restore(); // Khôi phục danh mục hiện tại
-                return (new CategoryResource($category->load('parent')))// load('parent') để lấy thông tin danh mục cha (nếu có) cho danh mục vừa được khôi phục
+                $category->restore(); 
+                return (new CategoryResource($category->load('parent')))
                     ->additional(['message' => 'Danh mục đã được khôi phục thành công.']) 
                     ->response(); // 
     }
@@ -124,9 +126,9 @@ class CategoryController extends Controller
     // DELETE api/admin/categories/{category} xoa vĩnh viễn danh mục
     public function destroy(int $id): JsonResponse
     {
-        $category = Category::onlyTrashed()->findOrfail($id);//onlyTrashed() chỉ lấy các bản ghi đã bị xóa mềm, findOrFail() tìm kiếm theo id và ném ra lỗi nếu không tìm thấy  
+        $category = Category::onlyTrashed()->findOrfail($id);  
         // Không xóa danh mục cha khi còn danh mục con
-        if ($category->children()->withTrashed()->exists()) { //withTrashed() để kiểm tra cả các danh mục con đã bị xóa mềm
+        if ($category->children()->withTrashed()->exists()) {
             return response()->json(['message' => 'Không thể xóa danh mục vĩnh viễn vì nó có danh mục con.'], 400);
         }
         // Không xóa danh mục khi còn sản phẩm
