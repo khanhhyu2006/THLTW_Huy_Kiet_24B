@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Category extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes; 
     protected $fillable = ['parent_id', 'name', 'slug', 'description', 'image', 'sort_order', 'status'];
 
     // Ép kiểu dữ liệu khi đọc từ CSDL.
