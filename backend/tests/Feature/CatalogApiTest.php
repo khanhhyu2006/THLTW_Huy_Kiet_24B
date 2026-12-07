@@ -182,7 +182,6 @@ class CatalogApiTest extends TestCase
         Schema::table('brands', function (Blueprint $table): void {
             $table->dropIndex(['status', 'sort_order']);
             $table->dropColumn('sort_order');
-            $table->timestamp('deleted_at')->nullable();
         });
 
         $deletedBrand = Brand::where('slug', 'anker')->firstOrFail();

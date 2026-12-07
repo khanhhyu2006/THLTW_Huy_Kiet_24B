@@ -42,21 +42,27 @@ Route::prefix('admin')->group(function () {
     Route::post('brands/{id}/restore', [AdminBrandController::class, 'restore'])->whereNumber('id');
     Route::delete('brands/{id}/force-delete', [AdminBrandController::class, 'forceDelete'])->whereNumber('id');
 
-    // Thùng rác & Xóa mềm Sản phẩm
-    Route::get('products/trash', [AdminProductController::class, 'trash']);
-    Route::post('products/{id}/restore', [AdminProductController::class, 'restore'])->whereNumber('id');
-    Route::delete('products/{id}/force-delete', [AdminProductController::class, 'forceDelete'])->whereNumber('id');
-
-    // CRUD chính
-    Route::apiResource('categories', AdminCategoryController::class);
-    Route::apiResource('brands', AdminBrandController::class);
-
+    // Thùng rác & Xóa mềm Sản phẩm (đặt TRƯỚC apiResource)
     Route::get('products/trashed', [AdminProductController::class, 'trashed']);
+    Route::get('products/trashed/{product}', [AdminProductController::class, 'showTrashed'])
+        ->whereNumber('product')
+        ->withTrashed();
+    Route::get('products/trash', [AdminProductController::class, 'trashed']);
+    Route::get('products/trash/{product}', [AdminProductController::class, 'showTrashed'])
+        ->whereNumber('product')
+        ->withTrashed();
     Route::match(['post', 'patch'], 'products/{product}/restore', [AdminProductController::class, 'restore'])
         ->whereNumber('product')
         ->withTrashed();
     Route::delete('products/{product}/force', [AdminProductController::class, 'forceDelete'])
         ->whereNumber('product')
         ->withTrashed();
+    Route::delete('products/{product}/force-delete', [AdminProductController::class, 'forceDelete'])
+        ->whereNumber('product')
+        ->withTrashed();
+
+    // CRUD chính
+    Route::apiResource('categories', AdminCategoryController::class);
+    Route::apiResource('brands', AdminBrandController::class);
     Route::apiResource('products', AdminProductController::class);
 });
