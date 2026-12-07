@@ -285,14 +285,10 @@ class CatalogApiTest extends TestCase
         $this->getJson('/api/products/id/abc')->assertNotFound();
     }
 
-    public function test_products_exclude_soft_deleted_records_when_deleted_at_column_exists(): void
+    public function test_products_exclude_soft_deleted_records(): void
     {
-        Schema::table('products', function (Blueprint $table): void {
-            $table->timestamp('deleted_at')->nullable();
-        });
-
         $deletedProduct = Product::where('slug', 'tai-nghe-mau-15')->firstOrFail();
-        DB::table('products')->where('id', $deletedProduct->id)->update(['deleted_at' => now()]);
+        $deletedProduct->delete();
 
         $this->getJson('/api/products')
             ->assertOk()

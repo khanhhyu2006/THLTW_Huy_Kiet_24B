@@ -31,5 +31,13 @@ Route::get('/products/{slug}', [ProductController::class, 'show']);
 // ----- QUẢN TRỊ -----
 Route::prefix('admin')->group(function () {
     Route::apiResource('brands', AdminBrandController::class);
+
+    Route::get('products/trashed', [AdminProductController::class, 'trashed']);
+    Route::match(['post', 'patch'], 'products/{product}/restore', [AdminProductController::class, 'restore'])
+        ->whereNumber('product')
+        ->withTrashed();
+    Route::delete('products/{product}/force', [AdminProductController::class, 'forceDelete'])
+        ->whereNumber('product')
+        ->withTrashed();
     Route::apiResource('products', AdminProductController::class);
 });
