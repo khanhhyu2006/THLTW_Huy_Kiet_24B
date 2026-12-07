@@ -8,7 +8,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Brand extends Model
 {
-    protected $fillable = ['name', 'slug', 'sort_order', 'status'];
+    protected $fillable = [
+        'name',
+        'slug',
+        'logo',
+        'description',
+        'sort_order',
+        'status',
+    ];
 
     // Ép kiểu dữ liệu khi đọc từ CSDL.
     protected function casts(): array
