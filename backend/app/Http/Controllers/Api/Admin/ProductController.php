@@ -27,11 +27,32 @@ class ProductController extends Controller
     public function trashed(Request $request): AnonymousResourceCollection
     {
         $query = Product::onlyTrashed()
-            ->with(['category', 'brand'])
+            ->with([
+                'category' => fn ($q) => $q->withTrashed(),
+                'brand' => fn ($q) => $q->withTrashed(),
+            ])
             ->orderByDesc('deleted_at')
             ->orderByDesc('id');
 
         return $this->respondFilteredList($request, $query);
+    }
+
+    // GET /api/admin/products/trashed/{product} (xem chi tiết sản phẩm trong thùng rác)
+    public function showTrashed(Product $product): JsonResponse|ProductResource
+    {
+        if (! $product->trashed()) {
+            return response()->json(
+                ['message' => 'Không tìm thấy sản phẩm trong thùng rác.'],
+                404
+            );
+        }
+
+        $product->load([
+            'category' => fn ($q) => $q->withTrashed(),
+            'brand' => fn ($q) => $q->withTrashed(),
+        ]);
+
+        return new ProductResource($product);
     }
 
     // POST /api/admin/products

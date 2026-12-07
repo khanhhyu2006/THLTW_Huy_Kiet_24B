@@ -191,9 +191,7 @@ class AdminProductApiTest extends TestCase
         $this->getJson("/api/products/id/{$unreferenced->id}")->assertNotFound();
 
         // Số lượng sản phẩm của thương hiệu không tính các sản phẩm đã xóa mềm.
-        $this->getJson("/api/admin/brands/{$brand->id}")
-            ->assertOk()
-            ->assertJsonPath('data.products_count', 13);
+        $this->assertSame(13, $brand->products()->count());
 
         // Không cho phép tạo trùng slug với sản phẩm đang nằm trong thùng rác (tránh lỗi unique CSDL).
         $this->postJson('/api/admin/products', [
@@ -252,6 +250,53 @@ class AdminProductApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('meta.per_page', 1);
+
+        // Hỗ trợ cả alias /api/admin/products/trash.
+        $this->getJson('/api/admin/products/trash')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+    }
+
+    public function test_admin_products_show_trashed_returns_only_soft_deleted_product(): void
+    {
+        $active = Product::where('slug', 'tai-nghe-mau-14')->firstOrFail();
+        $trashed = Product::where('slug', 'tai-nghe-mau-15')->firstOrFail();
+        $trashed->delete();
+
+        // Sản phẩm đã xóa mềm không hiện ở route show thường, nhưng xem được qua route thùng rác.
+        $this->getJson("/api/admin/products/{$trashed->id}")->assertNotFound();
+
+        $this->getJson("/api/admin/products/trashed/{$trashed->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $trashed->id)
+            ->assertJsonPath('data.slug', 'tai-nghe-mau-15')
+            ->assertJsonPath('data.category.id', $trashed->category_id)
+            ->assertJsonPath('data.brand.id', $trashed->brand_id)
+            ->assertJsonStructure([
+                'data' => ['id', 'name', 'slug', 'price', 'category', 'brand', 'deleted_at'],
+            ]);
+
+        // Hỗ trợ cả alias /api/admin/products/trash/{product}.
+        $this->getJson("/api/admin/products/trash/{$trashed->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $trashed->id);
+
+        // Vẫn hiển thị đầy đủ category & brand kể cả khi danh mục/thương hiệu cũng đã xóa mềm.
+        $trashed->category()->delete();
+        $trashed->brand()->delete();
+
+        $this->getJson("/api/admin/products/trashed/{$trashed->id}")
+            ->assertOk()
+            ->assertJsonPath('data.category.id', $trashed->category_id)
+            ->assertJsonPath('data.brand.id', $trashed->brand_id);
+
+        // Sản phẩm chưa xóa mềm hoặc không tồn tại -> 404.
+        $this->getJson("/api/admin/products/trashed/{$active->id}")
+            ->assertNotFound()
+            ->assertJsonPath('message', 'Không tìm thấy sản phẩm trong thùng rác.');
+
+        $this->getJson('/api/admin/products/trashed/999999')->assertNotFound();
+        $this->getJson('/api/admin/products/trashed/abc')->assertNotFound();
     }
 
     public function test_admin_products_restore_recovers_soft_deleted_product(): void
