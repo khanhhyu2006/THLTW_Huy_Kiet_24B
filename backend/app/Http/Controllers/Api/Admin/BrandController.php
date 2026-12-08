@@ -87,9 +87,10 @@ class BrandController extends Controller
     public function trash(Request $request): AnonymousResourceCollection
     {
         // Lấy danh sách các thương hiệu đã bị xóa mềm (soft deleted)
-        $query =Brand ::onlyTrashed()
-            ->withCount($this->productsCountConstraint())//pr
-            ->when($request->filled('keyword'), fn ($q) => $q->where('name', 'like', '%' . $request->input('keyword') . '%'))
+        $query =Brand ::onlyTrashed() 
+            ->withCount($this->productsCountConstraint())
+            ->when($request->filled('keyword'), fn ($q) => $q 
+            ->where('name', 'like', '%' . $request->input('keyword') . '%')) 
             ->orderByDesc('deleted_at');
             $perPage = max(1, min($request->integer('per_page', 10), 50));
         $brands = $query->paginate($perPage)->withQueryString();
