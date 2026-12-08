@@ -71,10 +71,10 @@ class CategoryController extends Controller
             ->response();
     }
     // xoa mem danh mục (soft delete)
-    public function softDelete(Category $category): JsonResponse
+    public function softDelete(Category $category): JsonResponse 
     {
         // Không xóa danh mục cha khi còn danh mục con
-        if ($category->children()->exists()) {
+        if ($category->children()->exists()) { 
             return response()->json(['message' => 'Không thể xóa danh mục vì nó có danh mục con.'], 400);
         }
 
@@ -94,7 +94,7 @@ class CategoryController extends Controller
     {
         $query = Category::onlyTrashed() 
             ->with('parent') 
-            ->when($request->filled('keyword'), fn($q) => 
+            ->when($request->filled('keyword'), fn($q) =>
                 $q->where('name', 'like', '%' . $request->input('keyword') . '%') 
             )
             ->orderBy('deleted_at', 'desc'); 
@@ -106,12 +106,12 @@ class CategoryController extends Controller
         return CategoryResource::collection($categories);
     }
     // khôi phục danh mục đã xóa mềm
-    public function restore(int $id): JsonResponse
+    public function restore(int $id): JsonResponse 
     {
-        $category = Category::onlyTrashed()->findOrFail($id);  
-        if(category->parent_id) 
+        $category = Category::onlyTrashed()->findOrFail($id); 
+        if($category->parent_id) 
             {
-                $trashParent = Category::onlyTrashed()->find($category->parent_id); 
+                $trashParent = Category::onlyTrashed()->find($category->parent_id);//
                 if($trashParent) 
                 {
                     $trashParent->restore();
@@ -120,7 +120,7 @@ class CategoryController extends Controller
                 $category->restore(); 
                 return (new CategoryResource($category->load('parent')))
                     ->additional(['message' => 'Danh mục đã được khôi phục thành công.']) 
-                    ->response(); // 
+                    ->response();
     }
 
     // DELETE api/admin/categories/{category} xoa vĩnh viễn danh mục
