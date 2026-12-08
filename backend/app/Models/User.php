@@ -19,7 +19,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'address',
         'role',
+        'status',
     ];
 
     // khai báo các trường dữ liệu ẩn khi chuyển đổi đối tượng User thành mảng hoặc JSON
@@ -34,6 +37,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'status' => 'integer',
         ];
     }
 }
