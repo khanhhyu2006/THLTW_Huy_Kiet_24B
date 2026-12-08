@@ -38,6 +38,20 @@ class UserRequest extends FormRequest
                 'nullable',
                 'in:user,admin',
             ],
+
+            'phone' => [
+                'nullable',
+                'string',
+                'max:15',
+            ],
+
+            'address' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'status' => ['nullable', 'boolean'],
         ];
     }
 
