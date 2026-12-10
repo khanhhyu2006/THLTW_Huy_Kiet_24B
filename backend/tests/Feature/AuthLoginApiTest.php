@@ -127,4 +127,31 @@ class AuthLoginApiTest extends TestCase
             'password' => 'wrong-password',
         ])->assertStatus(429);
     }
+
+    public function test_register_login_and_logout_revokes_sanctum_token(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Nguyễn Khánh Huy',
+            'email' => 'huy@example.com',
+            'password' => '123456',
+            'password_confirmation' => '123456',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('message', 'Đăng ký tài khoản thành công')
+            ->assertJsonPath('user.email', 'huy@example.com');
+
+        $loginResponse = $this->postJson('/api/login', [
+            'email' => 'huy@example.com',
+            'password' => '123456',
+        ])->assertOk();
+
+        $token = $loginResponse->json('token');
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/logout')
+            ->assertOk()
+            ->assertJsonPath('message', 'Đăng xuất thành công');
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
 }

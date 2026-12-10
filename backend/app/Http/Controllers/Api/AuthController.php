@@ -74,10 +74,10 @@ class AuthController extends Controller
         ]);
     }
     // dang xuat tai khoan
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $request->user()?->currentAccessToken()?->delete();
+
         return response()->json(['message' => 'Đăng xuất thành công']);
     }
-    
 }
