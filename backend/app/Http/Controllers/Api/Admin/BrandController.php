@@ -131,4 +131,26 @@ class BrandController extends Controller
 
         return response()->json(['message' => 'Thương hiệu đã được xóa vĩnh viễn thành công.']);
     }
+
+    private function filterBrandColumns(array $validated): array
+    {
+        return Arr::only($validated, Schema::getColumnListing('brands'));
+    }
+
+    private function productsCountConstraint(): array
+    {
+        return [
+            'products' => fn ($query) => $query->when(
+                Schema::hasColumn('products', 'deleted_at'),
+                fn ($q) => $q->whereNull('deleted_at')
+            ),
+        ];
+    }
+
+    private function abortIfSoftDeleted(Brand $brand): void
+    {
+        if (Schema::hasColumn('brands', 'deleted_at') && $brand->getAttribute('deleted_at') !== null) {
+            abort(404);
+        }
+    }
 }
