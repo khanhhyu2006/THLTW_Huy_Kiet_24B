@@ -73,4 +73,11 @@ class AuthController extends Controller
             'user' => new UserResource($user),
         ]);
     }
+    // dang xuat tai khoan
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+        return response()->json(['message' => 'Đăng xuất thành công']);
+    }
+    
 }
