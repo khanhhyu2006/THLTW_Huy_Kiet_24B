@@ -14,14 +14,17 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::post('/register', [AuthController::class, 'register']);
-
 // =========================================================================
 // XÁC THỰC (AUTH)
 // =========================================================================
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 });
 
 // =========================================================================
@@ -43,15 +46,29 @@ Route::get('/products/{slug}', [ProductController::class, 'show']);
 // 2. ADMIN API (QUẢN TRỊ)
 // =========================================================================
 Route::prefix('admin')->group(function () {
-    // Thùng rác & Xóa mềm Danh mục
+    // Thùng rác & Xóa mềm Danh mục (đặt TRƯỚC apiResource)
     Route::get('categories/trash', [AdminCategoryController::class, 'trash']);
-    Route::post('categories/{id}/restore', [AdminCategoryController::class, 'restore'])->whereNumber('id');
-    Route::delete('categories/{id}/force-delete', [AdminCategoryController::class, 'forceDelete'])->whereNumber('id');
+    Route::get('categories/trashed', [AdminCategoryController::class, 'trash']);
+    Route::match(['delete', 'patch', 'post'], 'categories/{category}/soft-delete', [AdminCategoryController::class, 'softDelete'])
+        ->whereNumber('category');
+    Route::match(['post', 'patch'], 'categories/{id}/restore', [AdminCategoryController::class, 'restore'])
+        ->whereNumber('id');
+    Route::delete('categories/{id}/force', [AdminCategoryController::class, 'destroy'])
+        ->whereNumber('id');
+    Route::delete('categories/{id}/force-delete', [AdminCategoryController::class, 'destroy'])
+        ->whereNumber('id');
 
-    // Thùng rác & Xóa mềm Thương hiệu
+    // Thùng rác & Xóa mềm Thương hiệu (đặt TRƯỚC apiResource)
     Route::get('brands/trash', [AdminBrandController::class, 'trash']);
-    Route::post('brands/{id}/restore', [AdminBrandController::class, 'restore'])->whereNumber('id');
-    Route::delete('brands/{id}/force-delete', [AdminBrandController::class, 'forceDelete'])->whereNumber('id');
+    Route::get('brands/trashed', [AdminBrandController::class, 'trash']);
+    Route::match(['delete', 'patch', 'post'], 'brands/{brand}/soft-delete', [AdminBrandController::class, 'softDelete'])
+        ->whereNumber('brand');
+    Route::match(['post', 'patch'], 'brands/{id}/restore', [AdminBrandController::class, 'restore'])
+        ->whereNumber('id');
+    Route::delete('brands/{id}/force', [AdminBrandController::class, 'destroy'])
+        ->whereNumber('id');
+    Route::delete('brands/{id}/force-delete', [AdminBrandController::class, 'destroy'])
+        ->whereNumber('id');
 
     // Thùng rác & Xóa mềm Sản phẩm (đặt TRƯỚC apiResource)
     Route::get('products/trashed', [AdminProductController::class, 'trashed']);
@@ -62,6 +79,8 @@ Route::prefix('admin')->group(function () {
     Route::get('products/trash/{product}', [AdminProductController::class, 'showTrashed'])
         ->whereNumber('product')
         ->withTrashed();
+    Route::match(['delete', 'patch', 'post'], 'products/{product}/soft-delete', [AdminProductController::class, 'destroy'])
+        ->whereNumber('product');
     Route::match(['post', 'patch'], 'products/{product}/restore', [AdminProductController::class, 'restore'])
         ->whereNumber('product')
         ->withTrashed();
