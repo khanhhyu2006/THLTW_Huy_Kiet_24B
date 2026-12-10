@@ -36,21 +36,18 @@ class UserRequest extends FormRequest
 
             'role' => [
                 'nullable',
-                'in:user,admin',
+                'in:customer,admin,user',
             ],
-
-            'phone' => [
-                'nullable',
-                'string',
-                'max:15',
-            ],
-
             'address' => [
                 'nullable',
                 'string',
                 'max:255',
             ],
-
+            'phone' => [
+                'nullable',
+                'string',
+                'max:15',
+            ],
             'status' => ['nullable', 'boolean'],
         ];
     }
@@ -70,7 +67,9 @@ class UserRequest extends FormRequest
             'password.min' => 'Mật khẩu phải có ít nhất 6 ký tự.',
             'password.confirmed' => 'Xác nhận mật khẩu không khớp.',
 
-            'role.in' => 'Role chỉ được là user hoặc admin.',
+            'role.in' => 'Role chỉ được là customer, user hoặc admin.',
+            'address.max' => 'Địa chỉ không được vượt quá 255 ký tự.',
+            'phone.max' => 'Số điện thoại không được vượt quá 15 ký tự.',
         ];
     }
 }
