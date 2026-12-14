@@ -80,4 +80,28 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Đăng xuất thành công']);
     }
+    // sua thong tin tai khoan
+    public function updateProfile(UserRequest $request): JsonResponse
+    {
+        $user = $request->user(); 
+
+        if ($locked = $this->ensureAccountIsActive($user)) {
+            return $locked;
+        }
+
+        $data = Arr::only($request->validated(), Schema::getColumnListing('users'));
+
+        // Nếu đổi email thì đặt lại trạng thái xác thực email (email_verified_at).
+        if (array_key_exists('email', $data)
+            && $data['email'] !== $user->email
+            && Schema::hasColumn('users', 'email_verified_at')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->fill($data);
+        $user->save();
+
+        return (new UserResource($user->refresh()))
+            ->additional(['message' => 'Cập nhật thông tin tài khoản thành công.']);
+    }
 }
