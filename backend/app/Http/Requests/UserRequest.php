@@ -3,17 +3,48 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class UserRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        $user = $this->user();
+
+        if ($user && $user->status !== null && (int) $user->status !== 1) {
+            return false;
+        }
+
         return true;
+    }
+
+    protected function failedAuthorization(): void
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'message' => 'Tài khoản đã bị khóa.',
+            ], 403)
+        );
     }
 
     // dung quy tac xac thuc cho cac truong du lieu
     public function rules(): array
     {
+        if ($this->isMethod('put') || $this->isMethod('patch')) {
+            return [
+                'name' => ['sometimes', 'required', 'string', 'max:255'],
+                'email' => [
+                    'sometimes',
+                    'required',
+                    'email',
+                    Rule::unique('users', 'email')->ignore($this->user()?->id),
+                ],
+                'address' => ['nullable', 'string', 'max:255'],
+                'phone' => ['nullable', 'string', 'max:15'],
+            ];
+        }
+
         return [
             'name' => [
                 'required',
