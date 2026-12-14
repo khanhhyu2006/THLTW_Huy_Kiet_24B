@@ -72,6 +72,19 @@ class AuthController extends Controller
             'user' => new UserResource($user),
         ]);
     }
+    //xem tai khoan
+    public function me(Request $request): JsonReponse
+    {
+        $user = $request->user();
+
+        //kiem tra trang thai
+        if ($locked = $this->ensureAccountIsActive($user)) {
+            return $locked;
+        }
+
+        return (new UserReponse($user))
+            ->additional(['message' => 'Thông tin tài khoản']);
+    }
     // dang xuat tai khoan
     public function logout(Request $request): JsonResponse
     {
