@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,16 +16,30 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 // =========================================================================
-// XÁC THỰC (AUTH)
+// XÁC THỰC (AUTH) & HỒ SƠ TÀI KHOẢN (PROFILE)
 // =========================================================================
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
+    Route::match(['put', 'patch', 'post'], '/profile/password', [ProfileController::class, 'changePassword']);
+});
+
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-    Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/me', [ProfileController::class, 'show']);
+        Route::get('/profile', [ProfileController::class, 'show']);
+        Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
+        Route::match(['put', 'patch', 'post'], '/profile/password', [ProfileController::class, 'changePassword']);
+        Route::match(['put', 'patch', 'post'], '/change-password', [ProfileController::class, 'changePassword']);
+    });
 });
 
 // =========================================================================
