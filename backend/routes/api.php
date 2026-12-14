@@ -66,7 +66,7 @@ Route::get('/products/{slug}', [ProductController::class, 'show']);
 // =========================================================================
 // 2. ADMIN API (QUẢN TRỊ)
 // =========================================================================
-Route::prefix('admin')->group(function () {
+Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     // Thùng rác & Xóa mềm Danh mục (đặt TRƯỚC apiResource)
     Route::get('categories/trash', [AdminCategoryController::class, 'trash']);
     Route::get('categories/trashed', [AdminCategoryController::class, 'trash']);
