@@ -25,7 +25,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanc
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
-    Route::match(['put', 'patch', 'post'], '/profile/password', [ProfileController::class, 'changePassword']);
+    Route::post('/profile/password/send-otp', [AuthController::class, 'sendPasswordOtp']);
+    Route::post('/profile/password/verify-otp', [AuthController::class, 'verifyPasswordOtp']);
+    Route::match(['put', 'patch', 'post'], '/profile/password', [AuthController::class, 'changePassword']);
 });
 
 Route::prefix('auth')->group(function () {
@@ -37,8 +39,12 @@ Route::prefix('auth')->group(function () {
         Route::get('/me', [ProfileController::class, 'show']);
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
-        Route::match(['put', 'patch', 'post'], '/profile/password', [ProfileController::class, 'changePassword']);
-        Route::match(['put', 'patch', 'post'], '/change-password', [ProfileController::class, 'changePassword']);
+        Route::post('/password/send-otp', [AuthController::class, 'sendPasswordOtp']);
+        Route::post('/password/verify-otp', [AuthController::class, 'verifyPasswordOtp']);
+        Route::post('/profile/password/send-otp', [AuthController::class, 'sendPasswordOtp']);
+        Route::post('/profile/password/verify-otp', [AuthController::class, 'verifyPasswordOtp']);
+        Route::match(['put', 'patch', 'post'], '/profile/password', [AuthController::class, 'changePassword']);
+        Route::match(['put', 'patch', 'post'], '/change-password', [AuthController::class, 'changePassword']);
     });
 });
 
