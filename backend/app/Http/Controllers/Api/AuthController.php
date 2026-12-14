@@ -21,7 +21,7 @@ class AuthController extends Controller
     {
         $validatedData = $request->validated();
 
-        $attributes = [
+        $attributes = [ 
             'name'     => $validatedData['name'],
             'email'    => $validatedData['email'],
             'password' => Hash::make($validatedData['password']),
@@ -32,7 +32,7 @@ class AuthController extends Controller
         ];
 
         // Tạo người dùng mới (tương thích cả bảng users mặc định và bảng đã thêm cột mở rộng)
-        $user = User::create(Arr::only($attributes, Schema::getColumnListing('users')));
+        $user = User::create(Arr::only($attributes, Schema::getColumnListing('users'))); 
 
         return response()->json([
             'message' => 'Đăng ký tài khoản thành công',
@@ -104,6 +104,7 @@ class AuthController extends Controller
     // sua thong tin tai khoan
     public function updateProfile(UserRequest $request): JsonResponse
     {
+    
         $user = $request->user();
 
         if ($locked = $this->ensureAccountIsActive($user)) {
@@ -116,8 +117,8 @@ class AuthController extends Controller
         );
 
         // Nếu đổi email thì đặt lại trạng thái xác thực email (email_verified_at).
-        if (array_key_exists('email', $data)
-            && $data['email'] !== $user->email
+        if (array_key_exists('email', $data) 
+            && $data['email'] !== $user->email 
             && Schema::hasColumn('users', 'email_verified_at')) {
             $user->email_verified_at = null;
         }
@@ -162,7 +163,7 @@ class AuthController extends Controller
             'otp.digits' => 'Mã OTP phải gồm đúng 6 chữ số.',
         ]);
 
-        $result = $otpService->verifyOtp($user, (string) $validated['otp']);
+        $result = $otpService->verifyOtp($user, (string) $validated['otp']); 
 
         return response()->json($result['body'], $result['status']);
     }
