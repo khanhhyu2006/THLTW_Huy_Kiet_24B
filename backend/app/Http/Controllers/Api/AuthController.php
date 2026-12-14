@@ -58,10 +58,8 @@ class AuthController extends Controller
             ], 401);
         }
 
-        if ($user->status !== null && (int) $user->status !== 1) {
-            return response()->json([
-                'message' => 'Tài khoản đã bị khóa.',
-            ], 403);
+        if ($locked = $this->ensureAccountIsActive($user)) {
+            return $locked;
         }
 
         $token = $user->createToken('auth-token')->plainTextToken;
@@ -73,8 +71,10 @@ class AuthController extends Controller
             'user' => new UserResource($user),
         ]);
     }
+
+
     //xem tai khoan
-    public function me(Request $request): JsonReponse
+    public function me(Request $request): JsonResponse
     {
         $user = $request->user();
 
@@ -83,9 +83,13 @@ class AuthController extends Controller
             return $locked;
         }
 
-        return (new UserReponse($user))
-            ->additional(['message' => 'Thông tin tài khoản']);
+        return response()->json([
+            'message' => 'Thông tin tài khoản',
+            'user' => new UserResource($user),
+        ]);
     }
+
+
     // dang xuat tai khoan
     public function logout(Request $request): JsonResponse
     {
@@ -93,10 +97,16 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Đăng xuất thành công']);
     }
+
+    
     // sua thong tin tai khoan
     public function updateProfile(UserRequest $request): JsonResponse
     {
         $user = $request->user();
+
+        if ($locked = $this->ensureAccountIsActive($user)) {
+            return $locked;
+        }
 
         $data = Arr::only(
             Arr::except($request->validated(), ['password', 'role', 'status']),
@@ -116,5 +126,16 @@ class AuthController extends Controller
             'message' => 'Cập nhật thông tin tài khoản thành công.',
             'user' => new UserResource($user->refresh()),
         ]);
+    }
+
+    private function ensureAccountIsActive(User $user): ?JsonResponse
+    {
+        if ($user->status !== null && (int) $user->status !== 1) {
+            return response()->json([
+                'message' => 'Tài khoản đã bị khóa.',
+            ], 403);
+        }
+
+        return null;
     }
 }
