@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UserRequest extends FormRequest
 {
@@ -14,6 +15,20 @@ class UserRequest extends FormRequest
     // dung quy tac xac thuc cho cac truong du lieu
     public function rules(): array
     {
+        if ($this->isMethod('put') || $this->isMethod('patch')) {
+            return [
+                'name' => ['sometimes', 'required', 'string', 'max:255'],
+                'email' => [
+                    'sometimes',
+                    'required',
+                    'email',
+                    Rule::unique('users', 'email')->ignore($this->user()?->id),
+                ],
+                'address' => ['nullable', 'string', 'max:255'],
+                'phone' => ['nullable', 'string', 'max:15'],
+            ];
+        }
+
         return [
             'name' => [
                 'required',

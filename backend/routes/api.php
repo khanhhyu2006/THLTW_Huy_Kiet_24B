@@ -7,7 +7,6 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\Api\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -23,8 +22,9 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'show']);
-    Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/profile', [AuthController::class, 'me']);
+    Route::match(['put', 'patch'], '/profile', [AuthController::class, 'updateProfile']);
     Route::post('/profile/password/send-otp', [AuthController::class, 'sendPasswordOtp']);
     Route::post('/profile/password/verify-otp', [AuthController::class, 'verifyPasswordOtp']);
     Route::match(['put', 'patch', 'post'], '/profile/password', [AuthController::class, 'changePassword']);
@@ -36,9 +36,9 @@ Route::prefix('auth')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
-        Route::get('/me', [ProfileController::class, 'show']);
-        Route::get('/profile', [ProfileController::class, 'show']);
-        Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::get('/profile', [AuthController::class, 'me']);
+        Route::match(['put', 'patch'], '/profile', [AuthController::class, 'updateProfile']);
         Route::post('/password/send-otp', [AuthController::class, 'sendPasswordOtp']);
         Route::post('/password/verify-otp', [AuthController::class, 'verifyPasswordOtp']);
         Route::post('/profile/password/send-otp', [AuthController::class, 'sendPasswordOtp']);
