@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureUserType::class,
         ]);
+
+        // Không redirect sang route('login') khi request /api/* thiếu token hoặc thiếu header Accept: application/json.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Luôn trả JSON cho các lỗi phát sinh trên nhóm route /api/*.

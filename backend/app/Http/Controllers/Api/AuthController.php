@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -58,10 +59,8 @@ class AuthController extends Controller
             ], 401);
         }
 
-        if ($user->status !== null && (int) $user->status !== 1) {
-            return response()->json([
-                'message' => 'Tài khoản đã bị khóa.',
-            ], 403);
+        if ($locked = $this->ensureAccountIsActive($user)) {
+            return $locked;
         }
 
         $token = $user->createToken('auth-token')->plainTextToken;
@@ -81,15 +80,30 @@ class AuthController extends Controller
         return response()->json(['message' => 'Đăng xuất thành công']);
     }
     // sua thong tin tai khoan
-    public function updateProfile(UserRequest $request): JsonResponse
+    public function updateProfile(Request $request): JsonResponse
     {
-        $user = $request->user(); 
+        $user = $request->user();
 
         if ($locked = $this->ensureAccountIsActive($user)) {
             return $locked;
         }
 
-        $data = Arr::only($request->validated(), Schema::getColumnListing('users'));
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'email' => ['sometimes', 'required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:15'],
+            'address' => ['nullable', 'string', 'max:255'],
+        ], [
+            'name.required' => 'Tên là bắt buộc.',
+            'name.max' => 'Tên không được vượt quá 255 ký tự.',
+            'email.required' => 'Email là bắt buộc.',
+            'email.email' => 'Email không đúng định dạng.',
+            'email.unique' => 'Email đã tồn tại.',
+            'phone.max' => 'Số điện thoại không được vượt quá 15 ký tự.',
+            'address.max' => 'Địa chỉ không được vượt quá 255 ký tự.',
+        ]);
+
+        $data = Arr::only($validated, Schema::getColumnListing('users'));
 
         // Nếu đổi email thì đặt lại trạng thái xác thực email (email_verified_at).
         if (array_key_exists('email', $data)
@@ -101,7 +115,37 @@ class AuthController extends Controller
         $user->fill($data);
         $user->save();
 
-        return (new UserResource($user->refresh()))
-            ->additional(['message' => 'Cập nhật thông tin tài khoản thành công.']);
+        return response()->json([
+            'message' => 'Cập nhật thông tin tài khoản thành công.',
+            'user' => new UserResource($user->refresh()),
+        ]);
+    }
+
+    // xem thong tin tai khoan
+    public function me(Request $request): JsonResponse
+    {
+        // Lấy thông tin người dùng hiện tại từ yêu cầu
+        $user = $request->user();
+
+        // Kiểm tra trạng thái tài khoản trước khi trả về thông tin
+        if ($locked = $this->ensureAccountIsActive($user)) {
+            return $locked;
+        }
+
+        return response()->json([
+            'message' => 'Thông tin tài khoản.',
+            'user' => new UserResource($user),
+        ]);
+    }
+
+    private function ensureAccountIsActive(User $user): ?JsonResponse
+    {
+        if ($user->status !== null && (int) $user->status !== 1) {
+            return response()->json([
+                'message' => 'Tài khoản đã bị khóa.',
+            ], 403);
+        }
+
+        return null;
     }
 }
