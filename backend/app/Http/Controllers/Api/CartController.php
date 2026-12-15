@@ -7,6 +7,7 @@ use App\Http\Requests\CartitemRequenst;
 use App\Http\Requests\CartRequenst;
 use App\Http\Resources\CartItemResource;
 use App\Http\Resources\CartResource;
+use App\Http\Resources\OrderResource;
 use App\Models\CartItem;
 use App\Models\User;
 use App\Services\CartService;
@@ -98,6 +99,22 @@ class CartController extends Controller
             'message' => 'Đã xóa toàn bộ giỏ hàng.',
             'data' => new CartResource($cart),
         ]);
+    }
+
+    // POST /api/cart/checkout & POST /api/orders - Lưu giỏ hàng thành đơn hàng (hóa đơn).
+    public function checkout(CartRequenst $request): JsonResponse
+    {
+        $user = $request->user();
+        if ($locked = $this->ensureAccountIsActive($user)) {
+            return $locked;
+        }
+
+        $order = $this->cartService->checkout($user, $request->validated());
+
+        return (new OrderResource($order))
+            ->additional(['message' => 'Đặt hàng thành công.'])
+            ->response()
+            ->setStatusCode(201);
     }
 
     private function ensureAccountIsActive(User $user): ?JsonResponse

@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Models\Voucher;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -322,6 +323,170 @@ class CartApiTest extends TestCase
         $this->assertSame(0, CartItem::where('cart_id', $user->cart->id)->count());
     }
 
+    public function test_checkout_saves_cart_to_order_deducts_stock_clears_cart_and_appears_in_orders_list(): void
+    {
+        [$user, $token] = $this->createAuthenticatedUser();
+
+        // Giỏ hàng rỗng -> 422.
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/cart/checkout', [
+                'receiver_name' => 'Nguyễn Khánh Huy',
+                'receiver_phone' => '0909123456',
+                'shipping_address' => '123 Lê Lợi, Q1, TP.HCM',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cart']);
+
+        $bag = Product::create([
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'name' => 'Túi Đeo Chéo Gabine',
+            'slug' => 'tui-gabine-checkout',
+            'price' => 1890000,
+            'sale_price' => 1690000,
+            'stock' => 10,
+            'status' => 1,
+        ]);
+
+        $shoes = Product::create([
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'name' => 'Giày Nike Dunk',
+            'slug' => 'giay-nike-dunk-checkout',
+            'price' => 3200000,
+            'stock' => 15,
+            'status' => 1,
+        ]);
+
+        $variant = ProductVariant::create([
+            'product_id' => $shoes->id,
+            'color' => 'Trắng Đen',
+            'size' => '39',
+            'sku' => 'DUNK-CHK-39',
+            'price' => 3200000,
+            'sale_price' => 2890000,
+            'stock' => 8,
+            'status' => 1,
+        ]);
+
+        Voucher::create([
+            'code' => 'SALE10',
+            'name' => 'Giảm 10%',
+            'discount_type' => 'percent',
+            'discount_value' => 10,
+            'max_discount' => 200000,
+            'min_order_value' => 500000,
+            'usage_limit' => 10,
+            'used_count' => 0,
+            'start_date' => '2026-01-01 00:00:00',
+            'end_date' => '2027-12-31 23:59:59',
+            'is_active' => 1,
+        ]);
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/cart/items', ['product_id' => $bag->id, 'quantity' => 2])
+            ->assertCreated();
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/cart/items', [
+                'product_id' => $shoes->id,
+                'product_variant_id' => $variant->id,
+                'quantity' => 1,
+            ])
+            ->assertCreated();
+
+        // Mã giảm giá không tồn tại -> 422.
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/cart/checkout', [
+                'receiver_name' => 'Nguyễn Khánh Huy',
+                'receiver_phone' => '0909123456',
+                'shipping_address' => '123 Lê Lợi, Q1, TP.HCM',
+                'voucher_code' => 'KHONGTONTAI',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['voucher_code']);
+
+        // Checkout hợp lệ: subtotal = (1,690,000 * 2) + 2,890,000 = 6,270,000; giảm tối đa 200,000; ship 30,000 -> total 6,100,000.
+        $checkoutRes = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/cart/checkout', [
+                'receiver_name' => 'Nguyễn Khánh Huy',
+                'receiver_phone' => '0909123456',
+                'shipping_address' => '123 Lê Lợi, Q1, TP.HCM',
+                'payment_method' => 'cod',
+                'shipping_fee' => 30000,
+                'voucher_code' => 'SALE10',
+                'note' => 'Giao giờ hành chính',
+            ]);
+
+        $checkoutRes->assertCreated()
+            ->assertJsonPath('message', 'Đặt hàng thành công.')
+            ->assertJsonPath('data.user_id', $user->id)
+            ->assertJsonPath('data.voucher_code', 'SALE10')
+            ->assertJsonPath('data.subtotal', '6270000.00')
+            ->assertJsonPath('data.shipping_fee', '30000.00')
+            ->assertJsonPath('data.discount_amount', '200000.00')
+            ->assertJsonPath('data.total_amount', '6100000.00')
+            ->assertJsonPath('data.order_status', 'pending')
+            ->assertJsonPath('data.items_count', 2);
+
+        $orderId = $checkoutRes->json('data.id');
+
+        // Giỏ hàng đã được làm trống sau khi lưu đơn.
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->getJson('/api/cart')
+            ->assertOk()
+            ->assertJsonPath('data.total_items', 0);
+
+        // Tồn kho & lượt bán được cập nhật đúng.
+        $this->assertSame(8, (int) $bag->fresh()->stock);
+        $this->assertSame(2, (int) $bag->fresh()->sold_count);
+        $this->assertSame(7, (int) $variant->fresh()->stock);
+        $this->assertSame(14, (int) $shoes->fresh()->stock);
+        $this->assertSame(1, (int) Voucher::where('code', 'SALE10')->value('used_count'));
+
+        // Xem được ngay trong danh sách hóa đơn GET /api/orders.
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->getJson('/api/orders')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $orderId)
+            ->assertJsonPath('data.0.total_amount', '6100000.00');
+    }
+
+    public function test_checkout_via_post_orders_auto_fills_user_profile(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Khách Hàng Hồ Sơ',
+            'email' => 'profile-checkout@example.com',
+            'phone' => '0911223344',
+            'address' => '88 Pasteur, Q1, TP.HCM',
+            'status' => 1,
+        ]);
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        $product = Product::create([
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'name' => 'Ví Da Nam',
+            'slug' => 'vi-da-nam-orders',
+            'price' => 450000,
+            'stock' => 5,
+            'status' => 1,
+        ]);
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/cart/items', ['product_id' => $product->id, 'quantity' => 2])
+            ->assertCreated();
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/orders', [])
+            ->assertCreated()
+            ->assertJsonPath('data.receiver_name', 'Khách Hàng Hồ Sơ')
+            ->assertJsonPath('data.receiver_phone', '0911223344')
+            ->assertJsonPath('data.shipping_address', '88 Pasteur, Q1, TP.HCM')
+            ->assertJsonPath('data.total_amount', '900000.00');
+    }
+
     /**
      * @return array{0: User, 1: string}
      */
@@ -339,13 +504,25 @@ class CartApiTest extends TestCase
 
     private function ensureExtendedSchemaForTests(): void
     {
-        if (! Schema::hasColumn('users', 'status')) {
-            Schema::table('users', function (Blueprint $table): void {
+        Schema::table('users', function (Blueprint $table): void {
+            if (! Schema::hasColumn('users', 'phone')) {
+                $table->string('phone', 15)->nullable();
+            }
+            if (! Schema::hasColumn('users', 'address')) {
+                $table->string('address', 255)->nullable();
+            }
+            if (! Schema::hasColumn('users', 'role')) {
+                $table->string('role', 20)->default('customer');
+            }
+            if (! Schema::hasColumn('users', 'status')) {
                 $table->tinyInteger('status')->default(1);
-            });
-        }
+            }
+        });
 
         Schema::table('products', function (Blueprint $table): void {
+            if (! Schema::hasColumn('products', 'sku')) {
+                $table->string('sku', 50)->nullable();
+            }
             if (! Schema::hasColumn('products', 'material')) {
                 $table->string('material', 100)->nullable();
             }
@@ -357,6 +534,9 @@ class CartApiTest extends TestCase
             }
             if (! Schema::hasColumn('products', 'stock')) {
                 $table->unsignedInteger('stock')->default(0);
+            }
+            if (! Schema::hasColumn('products', 'sold_count')) {
+                $table->unsignedInteger('sold_count')->default(0);
             }
             if (! Schema::hasColumn('products', 'thumbnail')) {
                 $table->string('thumbnail', 255)->nullable();
@@ -380,6 +560,90 @@ class CartApiTest extends TestCase
                 $table->boolean('status')->default(true);
                 $table->timestamps();
                 $table->softDeletes();
+            });
+        }
+
+        if (! Schema::hasTable('vouchers')) {
+            Schema::create('vouchers', function (Blueprint $table): void {
+                $table->id();
+                $table->string('code', 50)->unique();
+                $table->string('name', 150)->nullable();
+                $table->text('description')->nullable();
+                $table->string('discount_type', 20);
+                $table->decimal('discount_value', 12, 2);
+                $table->decimal('max_discount', 12, 2)->nullable();
+                $table->decimal('min_order_value', 12, 2)->default(0);
+                $table->unsignedInteger('usage_limit')->nullable();
+                $table->unsignedInteger('per_user_limit')->default(1);
+                $table->unsignedInteger('used_count')->default(0);
+                $table->dateTime('start_date');
+                $table->dateTime('end_date');
+                $table->tinyInteger('is_active')->default(1);
+                $table->timestamps();
+                $table->softDeletes();
+            });
+        }
+
+        if (! Schema::hasTable('orders')) {
+            Schema::create('orders', function (Blueprint $table): void {
+                $table->id();
+                $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+                $table->foreignId('voucher_id')->nullable()->constrained()->nullOnDelete();
+                $table->string('voucher_code', 50)->nullable();
+                $table->string('order_code', 30)->unique();
+                $table->string('receiver_name', 100);
+                $table->string('receiver_phone', 15);
+                $table->string('receiver_email', 150)->nullable();
+                $table->text('shipping_address');
+                $table->decimal('subtotal', 12, 2);
+                $table->decimal('shipping_fee', 12, 2)->default(0);
+                $table->decimal('discount_amount', 12, 2)->default(0);
+                $table->decimal('total_amount', 12, 2);
+                $table->string('payment_method', 30)->default('cod');
+                $table->string('payment_status', 20)->default('unpaid');
+                $table->string('order_status', 30)->default('pending');
+                $table->string('shipping_provider', 50)->nullable();
+                $table->string('tracking_code', 100)->nullable();
+                $table->text('note')->nullable();
+                $table->string('cancel_reason', 255)->nullable();
+                $table->foreignId('cancelled_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamp('cancelled_at')->nullable();
+                $table->timestamp('paid_at')->nullable();
+                $table->timestamp('shipped_at')->nullable();
+                $table->timestamp('delivered_at')->nullable();
+                $table->timestamp('completed_at')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        if (! Schema::hasTable('order_items')) {
+            Schema::create('order_items', function (Blueprint $table): void {
+                $table->id();
+                $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('product_id')->constrained()->restrictOnDelete();
+                $table->foreignId('product_variant_id')->nullable()->constrained('product_variants')->nullOnDelete();
+                $table->string('product_name', 255);
+                $table->string('product_thumbnail', 255)->nullable();
+                $table->string('variant_sku', 50)->nullable();
+                $table->string('variant_label', 120)->nullable();
+                $table->unsignedInteger('quantity');
+                $table->decimal('original_price', 12, 2)->nullable();
+                $table->decimal('unit_price', 12, 2);
+                $table->decimal('line_total', 12, 2)->default(0);
+                $table->timestamps();
+            });
+        }
+
+        if (! Schema::hasTable('order_status_histories')) {
+            Schema::create('order_status_histories', function (Blueprint $table): void {
+                $table->id();
+                $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+                $table->string('from_status', 30)->nullable();
+                $table->string('status', 30);
+                $table->string('actor_role', 20)->default('system');
+                $table->string('note', 255)->nullable();
+                $table->timestamp('created_at')->nullable();
             });
         }
     }
