@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +30,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/profile/password/send-otp', [AuthController::class, 'sendPasswordOtp']);
     Route::post('/profile/password/verify-otp', [AuthController::class, 'verifyPasswordOtp']);
     Route::match(['put', 'patch', 'post'], '/profile/password', [AuthController::class, 'changePassword']);
+
+    // Đơn hàng của khách hàng đã đăng nhập
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/cancelled', [OrderController::class, 'cancelled']);
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order');
+    Route::get('/orders/{order}/items', [OrderController::class, 'items'])->whereNumber('order');
+    Route::get('/orders/{order}/histories', [OrderController::class, 'histories'])->whereNumber('order');
+    Route::match(['post', 'patch'], '/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order');
 });
 
 Route::prefix('auth')->group(function () {
@@ -116,4 +126,23 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     Route::apiResource('categories', AdminCategoryController::class);
     Route::apiResource('brands', AdminBrandController::class);
     Route::apiResource('products', AdminProductController::class);
+});
+
+// =========================================================================
+// 3. ADMIN ORDER API (QUẢN TRỊ ĐƠN HÀNG, CHI TIẾT & LỊCH SỬ TRẠNG THÁI)
+// =========================================================================
+Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::get('orders', [AdminOrderController::class, 'index']);
+    Route::get('orders/cancelled', [AdminOrderController::class, 'cancelled']);
+    Route::get('orders/code/{orderCode}', [AdminOrderController::class, 'showByCode']);
+    Route::get('orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order');
+    Route::get('orders/{order}/items', [AdminOrderController::class, 'items'])->whereNumber('order');
+    Route::get('orders/{order}/histories', [AdminOrderController::class, 'histories'])->whereNumber('order');
+    Route::match(['put', 'patch'], 'orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->whereNumber('order');
+    Route::match(['put', 'patch'], 'orders/{order}', [AdminOrderController::class, 'updateStatus'])->whereNumber('order');
+    Route::match(['post', 'patch'], 'orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->whereNumber('order');
+
+    Route::get('order-items', [AdminOrderController::class, 'allItems']);
+    Route::get('order-items/{orderItem}', [AdminOrderController::class, 'showItem'])->whereNumber('orderItem');
+    Route::get('order-status-histories', [AdminOrderController::class, 'allHistories']);
 });
