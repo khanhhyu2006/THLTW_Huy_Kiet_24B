@@ -534,6 +534,7 @@ class OrderApiTest extends TestCase
                 $table->string('image_url')->nullable();
                 $table->tinyInteger('status')->default(1);
                 $table->timestamps();
+                $table->softDeletes();
             });
         }
 

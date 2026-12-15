@@ -63,6 +63,14 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+    // Lấy đơn giá hiệu lực hiện tại (ưu tiên sale_price nếu > 0).
+    public function effectivePrice(): float
+    {
+        $sale = $this->sale_price !== null ? (float) $this->sale_price : 0.0;
+
+        return $sale > 0 ? $sale : (float) $this->price;
+    }
+
     // Lấy các dòng chi tiết đơn hàng đã mua sản phẩm này.
     public function orderItems(): HasMany
     {
