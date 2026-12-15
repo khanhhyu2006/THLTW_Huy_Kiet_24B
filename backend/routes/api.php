@@ -34,6 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Đơn hàng của khách hàng đã đăng nhập
     Route::get('/orders', [OrderController::class, 'index']);
+    Route::post('/orders', [CartController::class, 'checkout']);
     Route::get('/orders/cancelled', [OrderController::class, 'cancelled']);
     Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order');
     Route::get('/orders/{order}/items', [OrderController::class, 'items'])->whereNumber('order');
@@ -80,6 +81,7 @@ Route::get('/products/{slug}', [ProductController::class, 'show']);
 Route::middleware('auth:sanctum')->prefix('cart')->group(function () {
     Route::get('/', [CartController::class, 'index']);
     Route::post('/items', [CartController::class, 'addItem']);
+    Route::post('/checkout', [CartController::class, 'checkout']);
     Route::match(['put', 'patch'], '/items/{cartItem}', [CartController::class, 'updateItem'])
         ->whereNumber('cartItem');
     Route::delete('/items/{cartItem}', [CartController::class, 'removeItem'])
