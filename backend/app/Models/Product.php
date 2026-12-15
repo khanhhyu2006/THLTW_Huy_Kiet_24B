@@ -17,11 +17,13 @@ class Product extends Model
         'brand_id',
         'name',
         'slug',
+        'sku',
         'material',
         'gender',
         'price',
         'sale_price',
         'stock',
+        'sold_count',
         'thumbnail',
         'description',
         'is_featured',
@@ -37,6 +39,7 @@ class Product extends Model
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
             'stock' => 'integer',
+            'sold_count' => 'integer',
             'is_featured' => 'integer',
             'status' => 'integer',
         ];
@@ -66,6 +69,12 @@ class Product extends Model
         $sale = $this->sale_price !== null ? (float) $this->sale_price : 0.0;
 
         return $sale > 0 ? $sale : (float) $this->price;
+    }
+
+    // Lấy các dòng chi tiết đơn hàng đã mua sản phẩm này.
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
     }
 
     // Lọc sản phẩm có status = 1.
