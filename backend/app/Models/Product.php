@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
@@ -16,11 +17,13 @@ class Product extends Model
         'brand_id',
         'name',
         'slug',
+        'sku',
         'material',
         'gender',
         'price',
         'sale_price',
         'stock',
+        'sold_count',
         'thumbnail',
         'description',
         'is_featured',
@@ -36,6 +39,7 @@ class Product extends Model
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
             'stock' => 'integer',
+            'sold_count' => 'integer',
             'is_featured' => 'integer',
             'status' => 'integer',
         ];
@@ -51,6 +55,18 @@ class Product extends Model
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
+    }
+
+    // Lấy các biến thể màu sắc/kích cỡ của sản phẩm.
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    // Lấy các dòng chi tiết đơn hàng đã mua sản phẩm này.
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
     }
 
     // Lọc sản phẩm có status = 1.
