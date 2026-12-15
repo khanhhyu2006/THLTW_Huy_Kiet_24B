@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
@@ -62,6 +63,19 @@ Route::get('/brands/{slug}', [BrandController::class, 'show']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/id/{id}', [ProductController::class, 'showById'])->whereNumber('id');
 Route::get('/products/{slug}', [ProductController::class, 'show']);
+
+// =========================================================================
+// GIỎ HÀNG (CART - NGƯỜI DÙNG ĐÃ ĐĂNG NHẬP)
+// =========================================================================
+Route::middleware('auth:sanctum')->prefix('cart')->group(function () {
+    Route::get('/', [CartController::class, 'index']);
+    Route::post('/items', [CartController::class, 'addItem']);
+    Route::match(['put', 'patch'], '/items/{cartItem}', [CartController::class, 'updateItem'])
+        ->whereNumber('cartItem');
+    Route::delete('/items/{cartItem}', [CartController::class, 'removeItem'])
+        ->whereNumber('cartItem');
+    Route::delete('/', [CartController::class, 'clear']);
+});
 
 // =========================================================================
 // 2. ADMIN API (QUẢN TRỊ)

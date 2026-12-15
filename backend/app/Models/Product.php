@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
@@ -51,6 +52,20 @@ class Product extends Model
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
+    }
+
+    // Lấy các biến thể màu sắc/kích cỡ của sản phẩm.
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    // Lấy đơn giá hiệu lực hiện tại (ưu tiên sale_price nếu > 0).
+    public function effectivePrice(): float
+    {
+        $sale = $this->sale_price !== null ? (float) $this->sale_price : 0.0;
+
+        return $sale > 0 ? $sale : (float) $this->price;
     }
 
     // Lọc sản phẩm có status = 1.
