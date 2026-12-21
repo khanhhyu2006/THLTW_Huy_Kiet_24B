@@ -12,7 +12,7 @@ import {
   stockTransactions,
 } from "@/data/mock";
 import { formatDate, formatPrice } from "@/lib/format";
-import ProductForm from "@/components/admin/ProductForm";
+import ProductForm from "@/components/admin/products/ProductForm";
 import {
   EyeIcon,
   PencilIcon,
