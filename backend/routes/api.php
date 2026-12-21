@@ -3,12 +3,14 @@
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -39,7 +41,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order');
     Route::get('/orders/{order}/items', [OrderController::class, 'items'])->whereNumber('order');
     Route::get('/orders/{order}/histories', [OrderController::class, 'histories'])->whereNumber('order');
+    Route::get('/orders/{order}/payment', [PaymentController::class, 'showByOrder'])->whereNumber('order');
     Route::match(['post', 'patch'], '/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order');
+
+    // Lịch sử thanh toán của khách hàng đã đăng nhập
+    Route::get('/payments', [PaymentController::class, 'index']);
 });
 
 Route::prefix('auth')->group(function () {
@@ -161,4 +167,10 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function ()
     Route::get('order-items', [AdminOrderController::class, 'allItems']);
     Route::get('order-items/{orderItem}', [AdminOrderController::class, 'showItem'])->whereNumber('orderItem');
     Route::get('order-status-histories', [AdminOrderController::class, 'allHistories']);
+
+    // Quản trị giao dịch thanh toán & xác nhận thanh toán
+    Route::get('payments', [AdminPaymentController::class, 'index']);
+    Route::get('payments/{payment}', [AdminPaymentController::class, 'show'])->whereNumber('payment');
+    Route::match(['put', 'patch'], 'payments/{payment}', [AdminPaymentController::class, 'update'])->whereNumber('payment');
+    Route::match(['post', 'patch'], 'orders/{order}/payment/confirm', [AdminPaymentController::class, 'confirm'])->whereNumber('order');
 });

@@ -98,6 +98,8 @@ class OrderResource extends JsonResource
             }),
             'items' => OrderItemResource::collection($this->whenLoaded('items')),
             'status_histories' => OrderStatusHistoryResource::collection($this->whenLoaded('statusHistories')),
+            'payment' => new PaymentResource($this->whenLoaded('latestPayment')),
+            'payments' => PaymentResource::collection($this->whenLoaded('payments')),
         ];
     }
 }

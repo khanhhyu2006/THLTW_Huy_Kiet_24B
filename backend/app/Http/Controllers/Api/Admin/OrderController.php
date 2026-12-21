@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class OrderController extends Controller
 {
@@ -218,7 +219,7 @@ class OrderController extends Controller
      */
     private function fullRelations(): array
     {
-        return [
+        $relations = [
             'user',
             'cancelledBy',
             'voucher',
@@ -226,6 +227,12 @@ class OrderController extends Controller
             'items.variant',
             'statusHistories.user',
         ];
+
+        if (Schema::hasTable('payments')) {
+            $relations[] = 'latestPayment';
+        }
+
+        return $relations;
     }
 
     private function applyOrderFilters(Builder $query, Request $request): Builder

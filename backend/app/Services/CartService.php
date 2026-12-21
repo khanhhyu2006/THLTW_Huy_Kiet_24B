@@ -329,14 +329,20 @@ class CartService
             $cart->voucher_id = null;
             $cart->save();
 
-            return $order->load([
+            $relations = [
                 'user',
                 'cancelledBy',
                 'voucher',
                 'items.product' => fn ($query) => $query->withTrashed(),
                 'items.variant',
                 'statusHistories.user',
-            ])->loadCount('items');
+            ];
+
+            if (Schema::hasTable('payments')) {
+                $relations[] = 'latestPayment';
+            }
+
+            return $order->load($relations)->loadCount('items');
         });
     }
 
