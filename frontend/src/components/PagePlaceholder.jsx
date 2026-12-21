@@ -202,8 +202,20 @@ export default function PagePlaceholder({ title, kind, form = false }) {
           </p>
         </div>
         <div className="flex gap-2">
-          {kind === "products" && <button className="btn-outline" onClick={() => setShowTrash(true)}>Thùng rác ({trash.length})</button>}
-          <button className="btn" onClick={() => { setEditing(null); setShowForm(true); }}>+ Thêm mới</button>
+          {kind === "products" && (
+            <button className="btn-outline" onClick={() => setShowTrash(true)}>
+              Thùng rác ({trash.length})
+            </button>
+          )}
+          <button
+            className="btn"
+            onClick={() => {
+              setEditing(null);
+              setShowForm(true);
+            }}
+          >
+            + Thêm mới
+          </button>
         </div>
       </div>
       <div className="mb-5 flex flex-wrap gap-3 rounded-xl border bg-white p-5 shadow-sm">
@@ -340,7 +352,11 @@ export default function PagePlaceholder({ title, kind, form = false }) {
                     <IconButton
                       label="Xóa"
                       danger
-                      onClick={() => (kind === "products" ? softRemove(row.id) : remove(row.id))}
+                      onClick={() =>
+                        kind === "products"
+                          ? softRemove(row.id)
+                          : remove(row.id)
+                      }
                     >
                       <TrashIcon />
                     </IconButton>
@@ -374,12 +390,76 @@ export default function PagePlaceholder({ title, kind, form = false }) {
           onClose={() => setDetail(null)}
         />
       )}
-      {showTrash && <TrashModal rows={trash} onClose={() => setShowTrash(false)} onRestore={(id) => { const row = trash.find((x) => x.id === id); setTrash((old) => old.filter((x) => x.id !== id)); setRows((old) => [row, ...old]); }} onDelete={(id) => { if (window.confirm("Xóa vĩnh viễn sản phẩm này?")) setTrash((old) => old.filter((x) => x.id !== id)); }} />}
+      {showTrash && (
+        <TrashModal
+          rows={trash}
+          onClose={() => setShowTrash(false)}
+          onRestore={(id) => {
+            const row = trash.find((x) => x.id === id);
+            setTrash((old) => old.filter((x) => x.id !== id));
+            setRows((old) => [row, ...old]);
+          }}
+          onDelete={(id) => {
+            if (window.confirm("Xóa vĩnh viễn sản phẩm này?"))
+              setTrash((old) => old.filter((x) => x.id !== id));
+          }}
+        />
+      )}
     </section>
   );
 }
 
-function TrashModal({ rows, onClose, onRestore, onDelete }) { return <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" onClick={onClose}><div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Thùng rác sản phẩm</h2><button className="rounded-lg p-2 hover:bg-slate-100" onClick={onClose}><XIcon /></button></div>{rows.length === 0 ? <p className="py-8 text-center text-slate-500">Thùng rác đang trống</p> : rows.map((row) => <div key={row.id} className="flex items-center justify-between border-t py-3"><span>{row.name || row.sku || `Sản phẩm #${row.id}`}</span><div className="flex gap-2"><button className="btn-outline" onClick={() => onRestore(row.id)}>Khôi phục</button><button className="rounded-lg border border-red-200 px-3 py-2 text-red-600" onClick={() => onDelete(row.id)}>Xóa vĩnh viễn</button></div></div>)}</div></div>; }
+function TrashModal({ rows, onClose, onRestore, onDelete }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold">Thùng rác sản phẩm</h2>
+          <button
+            className="rounded-lg p-2 hover:bg-slate-100"
+            onClick={onClose}
+          >
+            <XIcon />
+          </button>
+        </div>
+        {rows.length === 0 ? (
+          <p className="py-8 text-center text-slate-500">
+            Thùng rác đang trống
+          </p>
+        ) : (
+          rows.map((row) => (
+            <div
+              key={row.id}
+              className="flex items-center justify-between border-t py-3"
+            >
+              <span>{row.name || row.sku || `Sản phẩm #${row.id}`}</span>
+              <div className="flex gap-2">
+                <button
+                  className="btn-outline"
+                  onClick={() => onRestore(row.id)}
+                >
+                  Khôi phục
+                </button>
+                <button
+                  className="rounded-lg border border-red-200 px-3 py-2 text-red-600"
+                  onClick={() => onDelete(row.id)}
+                >
+                  Xóa vĩnh viễn
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
 
 function IconButton({ label, danger, children, onClick }) {
   return (
@@ -446,7 +526,7 @@ function CrudForm({ title, kind, fields, initial, onClose, onSave }) {
           <h1 className="mt-1 text-3xl font-bold">{title}</h1>
         </div>
         <form
-          className="rounded-xl border bg-white p-6 shadow-sm"
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8"
           onSubmit={(e) => {
             e.preventDefault();
             onSave(form);
@@ -469,7 +549,7 @@ function CrudForm({ title, kind, fields, initial, onClose, onSave }) {
         <h1 className="mt-1 text-3xl font-bold">{title}</h1>
       </div>
       <form
-        className="rounded-xl border bg-white p-6 shadow-sm"
+        className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-2 md:p-8"
         onSubmit={(e) => {
           e.preventDefault();
           onSave(form);
@@ -480,7 +560,10 @@ function CrudForm({ title, kind, fields, initial, onClose, onSave }) {
             ([key]) => !["status", "created_at", "published_at"].includes(key),
           )
           .map(([key, label]) => (
-            <label className="mb-4 block" key={key}>
+            <label
+              className={`${["description", "content", "excerpt"].includes(key) ? "md:col-span-2" : ""} block`}
+              key={key}
+            >
               <span className="mb-1 block text-sm font-medium">{label}</span>
               {["description", "content", "excerpt"].includes(key) ? (
                 <textarea
@@ -502,7 +585,7 @@ function CrudForm({ title, kind, fields, initial, onClose, onSave }) {
               )}
             </label>
           ))}
-        <div className="flex gap-3">
+        <div className="flex gap-3 md:col-span-2">
           <button className="btn">Lưu dữ liệu</button>
           <button type="button" className="btn-outline" onClick={onClose}>
             Hủy
