@@ -1,4 +1,4 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import BannersModulePage from "@/components/admin/banners/BannersPage";
 export default function BannersPage() {
-  return <PagePlaceholder title="Quản lý banner" kind="banners" />;
+  return <BannersModulePage />;
 }

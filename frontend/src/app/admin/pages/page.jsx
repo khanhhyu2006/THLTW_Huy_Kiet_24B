@@ -1,4 +1,4 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import PagesModulePage from "@/components/admin/pages/PagesPage";
 export default function PagesPage() {
-  return <PagePlaceholder title="Quản lý trang đơn" kind="pages" />;
+  return <PagesModulePage />;
 }

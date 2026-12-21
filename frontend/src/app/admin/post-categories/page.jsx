@@ -1,4 +1,4 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import PostCategoriesModulePage from "@/components/admin/post-categories/PostCategoriesPage";
 export default function PostCategoriesPage() {
-  return <PagePlaceholder title="Chủ đề bài viết" kind="post-categories" />;
+  return <PostCategoriesModulePage />;
 }

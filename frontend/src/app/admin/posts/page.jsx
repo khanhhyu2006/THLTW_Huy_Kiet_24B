@@ -1,4 +1,4 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import PostsModulePage from "@/components/admin/posts/PostsPage";
 export default function PostsPage() {
-  return <PagePlaceholder title="Quản lý bài viết" kind="posts" />;
+  return <PostsModulePage />;
 }

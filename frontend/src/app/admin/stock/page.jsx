@@ -1,4 +1,4 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import StockModulePage from "@/components/admin/stock/StockPage";
 export default function StockPage() {
-  return <PagePlaceholder title="Lịch sử nhập xuất kho" kind="stock" />;
+  return <StockModulePage />;
 }

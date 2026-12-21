@@ -1,4 +1,4 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import BrandsModulePage from "@/components/admin/brands/BrandsPage";
 export default function BrandsPage() {
-  return <PagePlaceholder title="Quản lý thương hiệu" kind="brands" />;
+  return <BrandsModulePage />;
 }
