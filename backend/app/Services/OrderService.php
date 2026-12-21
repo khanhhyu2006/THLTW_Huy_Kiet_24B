@@ -75,6 +75,7 @@ class OrderService
 
                 if ($changed) {
                     $lockedOrder->save();
+                    app(PaymentService::class)->syncFromOrder($lockedOrder);
 
                     return $lockedOrder->fresh();
                 }
@@ -134,6 +135,7 @@ class OrderService
             }
 
             $lockedOrder->save();
+            app(PaymentService::class)->syncFromOrder($lockedOrder);
 
             $historyNote = ($note !== null && trim($note) !== '')
                 ? trim($note)
@@ -236,6 +238,11 @@ class OrderService
             }
         }
 
+        // Xóa lượt sử dụng voucher theo user để khách có thể dùng lại mã nếu đơn bị hủy.
+        if (Schema::hasTable('voucher_usages')) {
+            DB::table('voucher_usages')->where('order_id', $lockedOrder->id)->delete();
+        }
+
         $now = now();
         $defaultReason = $byAdmin ? 'Quản trị viên hủy đơn hàng.' : 'Khách hàng hủy đơn hàng.';
         $resolvedReason = ($cancelReason !== null && trim($cancelReason) !== '')
@@ -254,6 +261,7 @@ class OrderService
         }
 
         $lockedOrder->save();
+        app(PaymentService::class)->syncFromOrder($lockedOrder);
 
         $historyNote = ($note !== null && trim($note) !== '')
             ? trim($note)

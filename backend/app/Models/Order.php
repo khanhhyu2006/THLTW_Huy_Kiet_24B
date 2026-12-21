@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -146,6 +147,18 @@ class Order extends Model
         return $this->hasMany(OrderStatusHistory::class)
             ->orderBy('created_at')
             ->orderBy('id');
+    }
+
+    // Danh sách giao dịch thanh toán của đơn hàng (mới nhất trước).
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderByDesc('id');
+    }
+
+    // Giao dịch thanh toán mới nhất của đơn hàng.
+    public function latestPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
     }
 
     // Lọc đơn hàng theo trạng thái chỉ định.

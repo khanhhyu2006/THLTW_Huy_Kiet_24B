@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Schema;
 
 class OrderController extends Controller
 {
@@ -168,13 +169,19 @@ class OrderController extends Controller
      */
     private function customerRelations(): array
     {
-        return [
+        $relations = [
             'voucher',
             'cancelledBy',
             'items.product' => fn ($q) => $q->withTrashed(),
             'items.variant',
             'statusHistories.user',
         ];
+
+        if (Schema::hasTable('payments')) {
+            $relations[] = 'latestPayment';
+        }
+
+        return $relations;
     }
 
     private function respondOrders(Request $request, Builder $query): AnonymousResourceCollection
