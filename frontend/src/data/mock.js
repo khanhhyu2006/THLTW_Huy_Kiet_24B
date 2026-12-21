@@ -1,164 +1,417 @@
-// Dữ liệu tĩnh cho Buổi 1. Tên trường trùng với các bảng trong CSDL
-// (categories, brands, products, members, orders) để buổi sau chỉ cần
-// thay nguồn dữ liệu bằng API, không phải sửa giao diện.
+// Dữ liệu mẫu tĩnh cho giao diện Shop & Admin (chưa kết nối API/database thật).
+// Tên bảng và tên cột khớp 100% với docs/quanly_phukien.sql (Aura Accessories)
+// để sang Buổi 2–6 thay bằng API Laravel mà không phải sửa tên trường trong giao diện.
 
+// ---- Hằng trạng thái khớp giá trị lưu trong database ----
+export const ORDER_STATUS = {
+  pending: "Chờ xác nhận",
+  confirmed: "Đã xác nhận",
+  shipping: "Đang giao",
+  delivered: "Đã giao",
+  completed: "Hoàn tất",
+  cancelled: "Đã hủy",
+};
+
+export const PAYMENT_STATUS = {
+  pending: "Chờ thanh toán",
+  unpaid: "Chưa thanh toán",
+  paid: "Đã thanh toán",
+  refunded: "Đã hoàn tiền",
+  failed: "Thất bại",
+};
+
+export const PAYMENT_METHODS = {
+  cod: "Thanh toán khi nhận hàng (COD)",
+  vnpay: "VNPay",
+  momo: "Ví MoMo",
+  bank_transfer: "Chuyển khoản ngân hàng",
+};
+
+export const CONTACT_STATUS = {
+  pending: "Chưa xử lý",
+  replied: "Đã phản hồi",
+};
+
+export const STOCK_TYPE = {
+  import: "Phiếu nhập",
+  export: "Phiếu xuất",
+};
+
+// ---- Bảng `categories` ----
 export const categories = [
-  { id: 1, parent_id: null, name: "Điện thoại", slug: "dien-thoai", status: 1 },
-  { id: 2, parent_id: null, name: "Laptop", slug: "laptop", status: 1 },
-  { id: 3, parent_id: null, name: "Máy tính bảng", slug: "may-tinh-bang", status: 1 },
-  { id: 4, parent_id: null, name: "Phụ kiện", slug: "phu-kien", status: 1 },
+  { id: 1, parent_id: null, name: "Giày dép", slug: "giay-dep", image: null, description: "Giày sneaker, cao gót, loafer và sandal thời trang.", sort_order: 1, is_featured: 1, status: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00", deleted_at: null },
+  { id: 2, parent_id: 1, name: "Giày Sneaker", slug: "giay-sneaker", image: null, description: "Sneaker năng động chính hãng Nike, Adidas.", sort_order: 1, is_featured: 1, status: 1, created_at: "2026-11-01T08:05:00", updated_at: "2026-11-01T08:05:00", deleted_at: null },
+  { id: 3, parent_id: 1, name: "Giày công sở", slug: "giay-cong-so", image: null, description: "Giày cao gót nữ và loafer nam thanh lịch.", sort_order: 2, is_featured: 0, status: 1, created_at: "2026-11-01T08:10:00", updated_at: "2026-11-01T08:10:00", deleted_at: null },
+  { id: 4, parent_id: null, name: "Túi xách", slug: "tui-xach", image: null, description: "Túi đeo chéo, túi tote và ví cầm tay.", sort_order: 2, is_featured: 1, status: 1, created_at: "2026-11-01T08:15:00", updated_at: "2026-11-01T08:15:00", deleted_at: null },
+  { id: 5, parent_id: null, name: "Trang sức", slug: "trang-suc", image: null, description: "Nhẫn, vòng tay, dây chuyền bạc 925 tinh xảo.", sort_order: 3, is_featured: 1, status: 1, created_at: "2026-11-01T08:20:00", updated_at: "2026-11-01T08:20:00", deleted_at: null },
+  { id: 6, parent_id: null, name: "Phụ kiện khác", slug: "phu-kien-khac", image: null, description: "Kính mát, thắt lưng và hộp quà tặng.", sort_order: 4, is_featured: 0, status: 0, created_at: "2026-11-01T08:25:00", updated_at: "2026-11-01T08:25:00", deleted_at: null },
 ];
 
+// ---- Bảng `brands` ----
 export const brands = [
-  { id: 1, name: "Apple", slug: "apple", status: 1 },
-  { id: 2, name: "Samsung", slug: "samsung", status: 1 },
-  { id: 3, name: "Xiaomi", slug: "xiaomi", status: 1 },
-  { id: 4, name: "Asus", slug: "asus", status: 1 },
-  { id: 5, name: "Logitech", slug: "logitech", status: 0 },
+  { id: 1, name: "Nike", slug: "nike", logo: null, origin: "Mỹ", description: "Thương hiệu giày thể thao và thời trang hàng đầu thế giới.", sort_order: 1, status: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00", deleted_at: null },
+  { id: 2, name: "Adidas", slug: "adidas", logo: null, origin: "Đức", description: "Giày sneaker cổ điển và hiệu năng cao.", sort_order: 2, status: 1, created_at: "2026-11-01T08:05:00", updated_at: "2026-11-01T08:05:00", deleted_at: null },
+  { id: 3, name: "Charles & Keith", slug: "charles-keith", logo: null, origin: "Singapore", description: "Túi xách và giày dép nữ hiện đại, thanh lịch.", sort_order: 3, status: 1, created_at: "2026-11-01T08:10:00", updated_at: "2026-11-01T08:10:00", deleted_at: null },
+  { id: 4, name: "Pedro", slug: "pedro", logo: null, origin: "Singapore", description: "Giày da và túi đeo chéo phong cách tối giản.", sort_order: 4, status: 1, created_at: "2026-11-01T08:15:00", updated_at: "2026-11-01T08:15:00", deleted_at: null },
+  { id: 5, name: "PNJ", slug: "pnj", logo: null, origin: "Việt Nam", description: "Trang sức bạc 925 và đá quý chính hãng.", sort_order: 5, status: 1, created_at: "2026-11-01T08:20:00", updated_at: "2026-11-01T08:20:00", deleted_at: null },
+  { id: 6, name: "Pandora", slug: "pandora", logo: null, origin: "Đan Mạch", description: "Vòng tay charm thủ công tinh tế.", sort_order: 6, status: 0, created_at: "2026-11-01T08:25:00", updated_at: "2026-11-01T08:25:00", deleted_at: null },
 ];
 
+// ---- Bảng `products` (16 sản phẩm Aura Accessories — thumbnail null để tránh 404 khi chưa có ảnh thật) ----
 export const products = [
-  { id: 1, category_id: 1, brand_id: 1, sku: "DT001", name: "iPhone 16 128GB", slug: "iphone-16-128gb", price: 22990000, sale_price: 21490000, quantity: 25, thumbnail: null, short_description: "Chip A18, camera 48MP.", is_featured: 1, status: 1 },
-  { id: 2, category_id: 1, brand_id: 2, sku: "DT002", name: "Samsung Galaxy S25", slug: "samsung-galaxy-s25", price: 19990000, sale_price: null, quantity: 18, thumbnail: null, short_description: "Màn hình 6.2 inch, Snapdragon 8 Elite.", is_featured: 1, status: 1 },
-  { id: 3, category_id: 1, brand_id: 3, sku: "DT003", name: "Xiaomi Redmi Note 14", slug: "xiaomi-redmi-note-14", price: 5490000, sale_price: 4990000, quantity: 40, thumbnail: null, short_description: "Pin 5500mAh, sạc nhanh 45W.", is_featured: 1, status: 1 },
-  { id: 4, category_id: 1, brand_id: 2, sku: "DT004", name: "Samsung Galaxy A56", slug: "samsung-galaxy-a56", price: 9990000, sale_price: null, quantity: 0, thumbnail: null, short_description: "Kháng nước IP67.", is_featured: 0, status: 1 },
-  { id: 5, category_id: 2, brand_id: 1, sku: "LT001", name: "MacBook Air M3 13 inch", slug: "macbook-air-m3", price: 27990000, sale_price: 25990000, quantity: 12, thumbnail: null, short_description: "Mỏng nhẹ 1.24kg, pin 18 giờ.", is_featured: 1, status: 1 },
-  { id: 6, category_id: 2, brand_id: 4, sku: "LT002", name: "Asus Vivobook 15", slug: "asus-vivobook-15", price: 14490000, sale_price: null, quantity: 20, thumbnail: null, short_description: "Core i5, RAM 16GB, SSD 512GB.", is_featured: 0, status: 1 },
-  { id: 7, category_id: 2, brand_id: 4, sku: "LT003", name: "Asus ROG Strix G16", slug: "asus-rog-strix-g16", price: 35990000, sale_price: 32990000, quantity: 6, thumbnail: null, short_description: "RTX 4060, màn 165Hz.", is_featured: 1, status: 1 },
-  { id: 8, category_id: 2, brand_id: 1, sku: "LT004", name: "MacBook Pro M4 14 inch", slug: "macbook-pro-m4", price: 39990000, sale_price: null, quantity: 8, thumbnail: null, short_description: "Màn Liquid Retina XDR.", is_featured: 0, status: 1 },
-  { id: 9, category_id: 3, brand_id: 1, sku: "TB001", name: "iPad Air M2 11 inch", slug: "ipad-air-m2", price: 16990000, sale_price: 15490000, quantity: 15, thumbnail: null, short_description: "Hỗ trợ Apple Pencil Pro.", is_featured: 1, status: 1 },
-  { id: 10, category_id: 3, brand_id: 2, sku: "TB002", name: "Samsung Galaxy Tab S10", slug: "samsung-galaxy-tab-s10", price: 18990000, sale_price: null, quantity: 10, thumbnail: null, short_description: "Kèm bút S Pen.", is_featured: 0, status: 1 },
-  { id: 11, category_id: 3, brand_id: 3, sku: "TB003", name: "Xiaomi Pad 7", slug: "xiaomi-pad-7", price: 8990000, sale_price: 8490000, quantity: 22, thumbnail: null, short_description: "Màn 3.2K, 144Hz.", is_featured: 0, status: 1 },
-  { id: 12, category_id: 4, brand_id: 5, sku: "PK001", name: "Chuột Logitech MX Master 3S", slug: "chuot-logitech-mx-master-3s", price: 2490000, sale_price: 2190000, quantity: 35, thumbnail: null, short_description: "Cảm biến 8000 DPI, sạc USB-C.", is_featured: 0, status: 1 },
-  { id: 13, category_id: 4, brand_id: 5, sku: "PK002", name: "Bàn phím Logitech K380", slug: "ban-phim-logitech-k380", price: 790000, sale_price: null, quantity: 50, thumbnail: null, short_description: "Bluetooth, kết nối 3 thiết bị.", is_featured: 0, status: 1 },
-  { id: 14, category_id: 4, brand_id: 1, sku: "PK003", name: "AirPods Pro 2", slug: "airpods-pro-2", price: 6190000, sale_price: 5490000, quantity: 30, thumbnail: null, short_description: "Chống ồn chủ động, cổng USB-C.", is_featured: 1, status: 1 },
-  { id: 15, category_id: 4, brand_id: 2, sku: "PK004", name: "Sạc nhanh Samsung 45W", slug: "sac-nhanh-samsung-45w", price: 990000, sale_price: null, quantity: 60, thumbnail: null, short_description: "Super Fast Charging 2.0.", is_featured: 0, status: 1 },
-  { id: 16, category_id: 4, brand_id: 3, sku: "PK005", name: "Pin dự phòng Xiaomi 20000mAh", slug: "pin-du-phong-xiaomi-20000", price: 690000, sale_price: 590000, quantity: 0, thumbnail: null, short_description: "Sạc 2 chiều 22.5W.", is_featured: 0, status: 0 },
+  { id: 1, category_id: 2, brand_id: 1, name: "Giày Nike Air Force 1 '07", slug: "giay-nike-air-force-1-07", sku: "NIKE-AF1-07", material: "Da tổng hợp", gender: "unisex", price: 2950000, sale_price: 2650000, stock: 24, sold_count: 18, thumbnail: null, description: "Biểu tượng sneaker trắng cổ điển, đế Air êm ái dễ phối đồ.", is_featured: 1, status: 1, created_at: "2026-11-02T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 2, category_id: 2, brand_id: 2, name: "Giày Adidas Samba OG", slug: "giay-adidas-samba-og", sku: "ADI-SAMBA-OG", material: "Da lộn & Da trơn", gender: "unisex", price: 2700000, sale_price: null, stock: 16, sold_count: 14, thumbnail: null, description: "Thiết kế retro vượt thời gian với mũi chữ T đặc trưng.", is_featured: 1, status: 1, created_at: "2026-11-03T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 3, category_id: 3, brand_id: 3, name: "Giày cao gót mũi nhọn Charles & Keith", slug: "giay-cao-got-mui-nhon-ck", sku: "CK-HEEL-01", material: "Da PU cao cấp", gender: "female", price: 1390000, sale_price: 1190000, stock: 25, sold_count: 9, thumbnail: null, description: "Gót nhọn 7cm tôn dáng, phù hợp công sở và dự tiệc.", is_featured: 1, status: 1, created_at: "2026-11-04T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 4, category_id: 3, brand_id: 4, name: "Giày Loafer Da Bò Pedro", slug: "giay-loafer-da-bo-pedro", sku: "PEDRO-LOAFER-01", material: "Da bò thật", gender: "male", price: 2490000, sale_price: null, stock: 20, sold_count: 7, thumbnail: null, description: "Phom dáng tinh gọn, lót da mềm thoáng khí cả ngày.", is_featured: 0, status: 1, created_at: "2026-11-05T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 5, category_id: 4, brand_id: 3, name: "Túi xách Charles & Keith Gabine", slug: "tui-xach-charles-keith-gabine", sku: "CK-GABINE-01", material: "Da nhân tạo", gender: "female", price: 1890000, sale_price: 1690000, stock: 19, sold_count: 22, thumbnail: null, description: "Khóa chữ U mạ vàng nổi bật, kèm 2 dây đeo linh hoạt.", is_featured: 1, status: 1, created_at: "2026-11-06T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 6, category_id: 4, brand_id: 4, name: "Túi đeo chéo Pedro Icon", slug: "tui-deo-cheo-pedro-icon", sku: "PEDRO-BAG-01", material: "Da sần", gender: "unisex", price: 1590000, sale_price: null, stock: 12, sold_count: 6, thumbnail: null, description: "Ngăn chứa gọn gàng, chống trầy xước tốt.", is_featured: 0, status: 1, created_at: "2026-11-07T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 7, category_id: 4, brand_id: 3, name: "Túi Tote công sở Charles & Keith", slug: "tui-tote-cong-so-ck", sku: "CK-TOTE-01", material: "Da PU mềm", gender: "female", price: 2150000, sale_price: 1890000, stock: 0, sold_count: 11, thumbnail: null, description: "Đựng vừa laptop 14 inch, thích hợp đi làm và đi học.", is_featured: 0, status: 1, created_at: "2026-11-08T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 8, category_id: 5, brand_id: 5, name: "Nhẫn bạc 925 PNJ Đính Đá", slug: "nhan-bac-925-pnj-dinh-da", sku: "PNJ-RING-925", material: "Bạc 925 & Đá CZ", gender: "female", price: 750000, sale_price: 680000, stock: 40, sold_count: 25, thumbnail: null, description: "Thiết kế thanh mảnh, đính đá CZ sáng lấp lánh.", is_featured: 1, status: 1, created_at: "2026-11-09T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 9, category_id: 5, brand_id: 6, name: "Vòng tay charm Pandora Moments", slug: "vong-tay-charm-pandora-moments", sku: "PANDORA-BRACE-01", material: "Bạc Sterling 925", gender: "female", price: 2450000, sale_price: 2190000, stock: 14, sold_count: 15, thumbnail: null, description: "Khóa trái tim đặc trưng, dễ dàng kết hợp nhiều hạt charm.", is_featured: 1, status: 1, created_at: "2026-11-10T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 10, category_id: 5, brand_id: 5, name: "Dây chuyền bạc PNJ Cỏ 4 Lá", slug: "day-chuyen-bac-pnj-co-4-la", sku: "PNJ-NECK-01", material: "Bạc 925", gender: "female", price: 890000, sale_price: null, stock: 22, sold_count: 10, thumbnail: null, description: "Biểu tượng may mắn, phù hợp làm quà tặng ý nghĩa.", is_featured: 0, status: 1, created_at: "2026-11-11T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 11, category_id: 2, brand_id: 2, name: "Giày Adidas Stan Smith Classic", slug: "giay-adidas-stan-smith-classic", sku: "ADI-STAN-01", material: "Da tái chế", gender: "unisex", price: 2550000, sale_price: 2290000, stock: 18, sold_count: 8, thumbnail: null, description: "Phong cách tối giản với gót xanh lá kinh điển.", is_featured: 0, status: 1, created_at: "2026-11-12T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 12, category_id: 4, brand_id: 4, name: "Ví cầm tay Pedro Da Mịn", slug: "vi-cam-tay-pedro-da-min", sku: "PEDRO-WALLET-01", material: "Da bò mịn", gender: "male", price: 950000, sale_price: null, stock: 30, sold_count: 13, thumbnail: null, description: "Nhiều ngăn đựng thẻ tiện lợi, hộp quà sang trọng.", is_featured: 0, status: 1, created_at: "2026-11-13T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 13, category_id: 2, brand_id: 1, name: "Giày Nike Dunk Low Panda", slug: "giay-nike-dunk-low-panda", sku: "NIKE-DUNK-PANDA", material: "Da trơn", gender: "unisex", price: 3200000, sale_price: 2890000, stock: 30, sold_count: 12, thumbnail: null, description: "Phối màu đen trắng quốc dân, đệm cổ chân êm.", is_featured: 1, status: 1, created_at: "2026-11-14T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 14, category_id: 5, brand_id: 5, name: "Bông tai bạc PNJ Ngọc Trai", slug: "bong-tai-bac-pnj-ngoc-trai", sku: "PNJ-EAR-01", material: "Bạc 925 & Ngọc trai", gender: "female", price: 1150000, sale_price: 990000, stock: 17, sold_count: 5, thumbnail: null, description: "Vẻ đẹp dịu dàng với ngọc trai nước ngọt tự nhiên.", is_featured: 0, status: 1, created_at: "2026-11-15T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 15, category_id: 3, brand_id: 3, name: "Giày Mary Jane Charles & Keith", slug: "giay-mary-jane-ck", sku: "CK-MJ-01", material: "Da bóng", gender: "female", price: 1490000, sale_price: null, stock: 9, sold_count: 4, thumbnail: null, description: "Quai ngang cổ điển, dễ phối với chân váy và đầm dài.", is_featured: 0, status: 1, created_at: "2026-11-16T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 16, category_id: 6, brand_id: 4, name: "Thắt lưng da Pedro Khóa Bạc", slug: "that-lung-da-pedro-khoa-bac", sku: "PEDRO-BELT-01", material: "Da bò thật", gender: "male", price: 1290000, sale_price: 1090000, stock: 0, sold_count: 2, thumbnail: null, description: "Mặt khóa hợp kim chống gỉ, bản dây 3.2cm.", is_featured: 0, status: 0, created_at: "2026-11-17T09:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
 ];
 
-export const members = [
-  { id: 1, full_name: "Nguyễn Văn An", email: "an.nguyen@gmail.com", phone: "0901234567", status: 1, created_at: "2026-08-01T08:00:00" },
-  { id: 2, full_name: "Trần Thị Bình", email: "binh.tran@gmail.com", phone: "0912345678", status: 1, created_at: "2026-08-05T10:30:00" },
-  { id: 3, full_name: "Lê Minh Châu", email: "chau.le@gmail.com", phone: "0923456789", status: 0, created_at: "2026-08-12T14:15:00" },
-  { id: 4, full_name: "Phạm Quốc Dũng", email: "dung.pham@gmail.com", phone: "0934567890", status: 1, created_at: "2026-09-02T09:45:00" },
-  { id: 5, full_name: "Võ Thu Hà", email: "ha.vo@gmail.com", phone: "0945678901", status: 1, created_at: "2026-09-10T16:20:00" },
-  { id: 6, full_name: "Đặng Gia Huy", email: "huy.dang@gmail.com", phone: "0956789012", status: 1, created_at: "2026-09-18T11:05:00" },
+// ---- Bảng `product_images` ----
+export const productImages = [
+  { id: 1, product_id: 1, image_url: "products/nike-af1.jpg", alt_text: "Giày Nike Air Force 1 '07", is_primary: 1, sort_order: 1, created_at: "2026-11-02T09:00:00", updated_at: "2026-11-02T09:00:00" },
+  { id: 2, product_id: 3, image_url: "products/ck-heels.jpg", alt_text: "Giày cao gót mũi nhọn Charles & Keith", is_primary: 1, sort_order: 1, created_at: "2026-11-04T09:00:00", updated_at: "2026-11-04T09:00:00" },
+  { id: 3, product_id: 4, image_url: "products/pedro-loafer.jpg", alt_text: "Giày Loafer Da Bò Pedro", is_primary: 1, sort_order: 1, created_at: "2026-11-05T09:00:00", updated_at: "2026-11-05T09:00:00" },
+  { id: 4, product_id: 5, image_url: "products/ck-gabine.jpg", alt_text: "Túi xách Charles & Keith Gabine", is_primary: 1, sort_order: 1, created_at: "2026-11-06T09:00:00", updated_at: "2026-11-06T09:00:00" },
+  { id: 5, product_id: 8, image_url: "products/pnj-ring.jpg", alt_text: "Nhẫn bạc 925 PNJ Đính Đá", is_primary: 1, sort_order: 1, created_at: "2026-11-09T09:00:00", updated_at: "2026-11-09T09:00:00" },
+  { id: 6, product_id: 13, image_url: "products/nike-dunk-panda.jpg", alt_text: "Giày Nike Dunk Low Panda", is_primary: 1, sort_order: 1, created_at: "2026-11-14T09:00:00", updated_at: "2026-11-14T09:00:00" },
 ];
 
-// status đơn hàng: 0 Chờ xác nhận, 1 Đã xác nhận, 2 Đang giao, 3 Hoàn tất, 4 Đã hủy
-export const ORDER_STATUS = ["Chờ xác nhận", "Đã xác nhận", "Đang giao", "Hoàn tất", "Đã hủy"];
-
-export const orders = [
-  { id: 1, order_code: "DH20260920001", receiver_name: "Nguyễn Văn An", receiver_phone: "0901234567", total: 21490000, payment_method: "COD", status: 3, created_at: "2026-09-20T09:15:00" },
-  { id: 2, order_code: "DH20260921002", receiver_name: "Trần Thị Bình", receiver_phone: "0912345678", total: 4990000, payment_method: "banking", status: 2, created_at: "2026-09-21T14:02:00" },
-  { id: 3, order_code: "DH20260922003", receiver_name: "Lê Minh Châu", receiver_phone: "0923456789", total: 28180000, payment_method: "COD", status: 1, created_at: "2026-09-22T10:40:00" },
-  { id: 4, order_code: "DH20260922004", receiver_name: "Phạm Quốc Dũng", receiver_phone: "0934567890", total: 790000, payment_method: "momo", status: 4, created_at: "2026-09-22T16:25:00" },
-  { id: 5, order_code: "DH20260923005", receiver_name: "Võ Thu Hà", receiver_phone: "0945678901", total: 15490000, payment_method: "COD", status: 0, created_at: "2026-09-23T08:05:00" },
-  { id: 6, order_code: "DH20260924006", receiver_name: "Đặng Gia Huy", receiver_phone: "0956789012", total: 2190000, payment_method: "banking", status: 0, created_at: "2026-09-24T19:30:00" },
+// ---- Bảng `product_variants` ----
+export const productVariants = [
+  { id: 1, product_id: 3, color: "Đen", size: "36", sku: "CK-HEEL-BLK-36", price: 1390000, sale_price: 1190000, stock: 12, image_url: null, status: 1, created_at: "2026-11-04T09:10:00", updated_at: "2026-11-04T09:10:00", deleted_at: null },
+  { id: 2, product_id: 3, color: "Kem", size: "37", sku: "CK-HEEL-CRM-37", price: 1390000, sale_price: 1190000, stock: 13, image_url: null, status: 1, created_at: "2026-11-04T09:10:00", updated_at: "2026-11-04T09:10:00", deleted_at: null },
+  { id: 3, product_id: 4, color: "Đen", size: "41", sku: "PEDRO-LOAF-BLK-41", price: 2490000, sale_price: null, stock: 10, image_url: null, status: 1, created_at: "2026-11-05T09:10:00", updated_at: "2026-11-05T09:10:00", deleted_at: null },
+  { id: 4, product_id: 4, color: "Nâu Bò", size: "42", sku: "PEDRO-LOAF-BRN-42", price: 2490000, sale_price: null, stock: 10, image_url: null, status: 1, created_at: "2026-11-05T09:10:00", updated_at: "2026-11-05T09:10:00", deleted_at: null },
+  { id: 5, product_id: 13, color: "Trắng Đen", size: "39", sku: "NIKE-DUNK-39", price: 3200000, sale_price: 2890000, stock: 14, image_url: null, status: 1, created_at: "2026-11-14T09:10:00", updated_at: "2026-11-14T09:10:00", deleted_at: null },
+  { id: 6, product_id: 13, color: "Trắng Đen", size: "41", sku: "NIKE-DUNK-41", price: 3200000, sale_price: 2890000, stock: 16, image_url: null, status: 1, created_at: "2026-11-14T09:10:00", updated_at: "2026-11-14T09:10:00", deleted_at: null },
 ];
 
-// Giỏ hàng mẫu: mỗi dòng giống bảng cart_items (product_id, quantity, price)
+// ---- Bảng `users` (không chứa password / remember_token ở frontend) ----
+export const users = [
+  { id: 1, name: "Quản trị viên Aura", email: "admin@aura.vn", email_verified_at: "2026-11-01T08:00:00", phone: "0901000001", address: "123 Lê Lợi, Phường Bến Thành, Quận 1, TP.HCM", role: "admin", status: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 2, name: "Nguyễn Văn An", email: "an.nguyen@gmail.com", email_verified_at: "2026-11-02T08:00:00", phone: "0909123456", address: "123 Nguyễn Huệ, Quận 1, TP.HCM", role: "customer", status: 1, created_at: "2026-11-02T08:00:00", updated_at: "2026-11-02T08:00:00" },
+  { id: 3, name: "Trần Thị Bình", email: "binh.tran@gmail.com", email_verified_at: "2026-11-05T10:30:00", phone: "0912345678", address: "88 Pasteur, Quận 3, TP.HCM", role: "customer", status: 1, created_at: "2026-11-05T10:30:00", updated_at: "2026-11-05T10:30:00" },
+  { id: 4, name: "Lê Minh Châu", email: "chau.le@gmail.com", email_verified_at: null, phone: "0923456789", address: "45 Hai Bà Trưng, Quận 1, TP.HCM", role: "customer", status: 0, created_at: "2026-11-12T14:15:00", updated_at: "2026-11-20T09:00:00" },
+  { id: 5, name: "Phạm Quốc Dũng", email: "dung.pham@gmail.com", email_verified_at: "2026-11-18T09:45:00", phone: "0934567890", address: "12 Quang Trung, Gò Vấp, TP.HCM", role: "customer", status: 1, created_at: "2026-11-18T09:45:00", updated_at: "2026-11-18T09:45:00" },
+  { id: 6, name: "Võ Thu Hà", email: "ha.vo@gmail.com", email_verified_at: "2026-11-25T16:20:00", phone: "0945678901", address: "77 Điện Biên Phủ, Bình Thạnh, TP.HCM", role: "customer", status: 1, created_at: "2026-11-25T16:20:00", updated_at: "2026-11-25T16:20:00" },
+  { id: 7, name: "Đặng Gia Huy", email: "huy.dang@gmail.com", email_verified_at: "2026-12-01T11:05:00", phone: "0956789012", address: "210 Nguyễn Văn Cừ, Quận 5, TP.HCM", role: "customer", status: 1, created_at: "2026-12-01T11:05:00", updated_at: "2026-12-01T11:05:00" },
+];
+
+// ---- Bảng `user_addresses` ----
+export const userAddresses = [
+  { id: 1, user_id: 2, receiver_name: "Nguyễn Văn An", receiver_phone: "0909123456", province: "TP. Hồ Chí Minh", district: "Quận 1", ward: "Phường Bến Nghé", address_detail: "123 Nguyễn Huệ", is_default: 1, created_at: "2026-11-02T08:10:00", updated_at: "2026-11-02T08:10:00" },
+  { id: 2, user_id: 2, receiver_name: "Nguyễn Văn An", receiver_phone: "0909123456", province: "Hà Nội", district: "Quận Thanh Xuân", ward: "Phường Thượng Đình", address_detail: "45 Nguyễn Trãi", is_default: 0, created_at: "2026-11-02T08:15:00", updated_at: "2026-11-02T08:15:00" },
+  { id: 3, user_id: 3, receiver_name: "Trần Thị Bình", receiver_phone: "0912345678", province: "TP. Hồ Chí Minh", district: "Quận 3", ward: "Phường Võ Thị Sáu", address_detail: "88 Pasteur", is_default: 1, created_at: "2026-11-05T10:35:00", updated_at: "2026-11-05T10:35:00" },
+];
+
+// ---- Bảng `vouchers` ----
+export const vouchers = [
+  { id: 1, code: "WELCOME10", name: "Ưu đãi thành viên mới 10%", description: "Giảm 10% tối đa 200.000đ cho đơn hàng từ 500.000đ.", discount_type: "percent", discount_value: 10, max_discount: 200000, min_order_value: 500000, usage_limit: 100, per_user_limit: 1, used_count: 1, start_date: "2026-11-01 00:00:00", end_date: "2027-12-31 23:59:59", is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-12-14T10:00:00", deleted_at: null },
+  { id: 2, code: "AURA150K", name: "Giảm thẳng 150.000đ", description: "Áp dụng cho hóa đơn từ 1.500.000đ trên toàn hệ thống.", discount_type: "fixed", discount_value: 150000, max_discount: 150000, min_order_value: 1500000, usage_limit: 50, per_user_limit: 1, used_count: 1, start_date: "2026-11-15 00:00:00", end_date: "2027-12-31 23:59:59", is_active: 1, created_at: "2026-11-15T08:00:00", updated_at: "2026-12-10T10:00:00", deleted_at: null },
+  { id: 3, code: "FREESHIP30", name: "Hỗ trợ phí vận chuyển 30.000đ", description: "Áp dụng cho đơn từ 300.000đ.", discount_type: "fixed", discount_value: 30000, max_discount: 30000, min_order_value: 300000, usage_limit: 200, per_user_limit: 2, used_count: 0, start_date: "2026-12-01 00:00:00", end_date: "2027-06-30 23:59:59", is_active: 1, created_at: "2026-12-01T08:00:00", updated_at: "2026-12-01T08:00:00", deleted_at: null },
+  { id: 4, code: "EXPIRED2025", name: "Khuyến mãi cuối năm 2025", description: "Chương trình đã kết thúc.", discount_type: "percent", discount_value: 20, max_discount: 300000, min_order_value: 1000000, usage_limit: 200, per_user_limit: 1, used_count: 45, start_date: "2025-12-01 00:00:00", end_date: "2025-12-31 23:59:59", is_active: 0, created_at: "2025-11-25T08:00:00", updated_at: "2026-01-01T00:00:00", deleted_at: null },
+];
+
+// ---- Bảng `carts` & `cart_items` ----
+export const carts = [
+  { id: 1, user_id: 2, session_token: null, voucher_id: 1, created_at: "2026-12-15T08:00:00", updated_at: "2026-12-15T09:10:00" },
+];
+
 export const cartItems = [
-  { product_id: 1, quantity: 1, price: 21490000 },
-  { product_id: 14, quantity: 2, price: 5490000 },
+  { id: 1, cart_id: 1, product_id: 1, product_variant_id: null, variant_key: 0, quantity: 1, is_selected: 1, created_at: "2026-12-15T08:05:00", updated_at: "2026-12-15T08:05:00" },
+  { id: 2, cart_id: 1, product_id: 13, product_variant_id: 5, variant_key: 5, quantity: 2, is_selected: 1, created_at: "2026-12-15T09:10:00", updated_at: "2026-12-15T09:10:00" },
+];
+
+// ---- Bảng `orders` (đủ 6 trạng thái order_status) ----
+export const orders = [
+  {
+    id: 1, user_id: 2, voucher_id: null, voucher_code: null, order_code: "ORD20261215001",
+    receiver_name: "Nguyễn Văn An", receiver_phone: "0909123456", receiver_email: "an.nguyen@gmail.com",
+    shipping_address: "123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP.HCM",
+    subtotal: 4340000, shipping_fee: 30000, discount_amount: 0, total_amount: 4370000,
+    payment_method: "cod", payment_status: "unpaid", order_status: "pending",
+    shipping_provider: null, tracking_code: null, note: "Giao trong giờ hành chính.",
+    cancel_reason: null, cancelled_by: null, cancelled_at: null,
+    paid_at: null, shipped_at: null, delivered_at: null, completed_at: null,
+    created_at: "2026-12-15T09:15:00", updated_at: "2026-12-15T09:15:00",
+  },
+  {
+    id: 2, user_id: 3, voucher_id: null, voucher_code: null, order_code: "ORD20261214002",
+    receiver_name: "Trần Thị Bình", receiver_phone: "0912345678", receiver_email: "binh.tran@gmail.com",
+    shipping_address: "88 Pasteur, Phường Võ Thị Sáu, Quận 3, TP.HCM",
+    subtotal: 2490000, shipping_fee: 0, discount_amount: 0, total_amount: 2490000,
+    payment_method: "bank_transfer", payment_status: "paid", order_status: "confirmed",
+    shipping_provider: null, tracking_code: null, note: "Kiểm tra kỹ hộp giày giúp mình.",
+    cancel_reason: null, cancelled_by: null, cancelled_at: null,
+    paid_at: "2026-12-14T11:20:00", shipped_at: null, delivered_at: null, completed_at: null,
+    created_at: "2026-12-14T11:00:00", updated_at: "2026-12-14T13:00:00",
+  },
+  {
+    id: 3, user_id: 2, voucher_id: 1, voucher_code: "WELCOME10", order_code: "ORD20261214003",
+    receiver_name: "Nguyễn Văn An", receiver_phone: "0909123456", receiver_email: "an.nguyen@gmail.com",
+    shipping_address: "45 Nguyễn Trãi, Phường Thượng Đình, Quận Thanh Xuân, Hà Nội",
+    subtotal: 2890000, shipping_fee: 0, discount_amount: 200000, total_amount: 2690000,
+    payment_method: "vnpay", payment_status: "paid", order_status: "shipping",
+    shipping_provider: "GHN", tracking_code: "GHN889911", note: "Gọi trước khi giao hàng.",
+    cancel_reason: null, cancelled_by: null, cancelled_at: null,
+    paid_at: "2026-12-14T14:05:00", shipped_at: "2026-12-14T18:00:00", delivered_at: null, completed_at: null,
+    created_at: "2026-12-14T14:00:00", updated_at: "2026-12-14T18:00:00",
+  },
+  {
+    id: 4, user_id: 5, voucher_id: null, voucher_code: null, order_code: "ORD20261213004",
+    receiver_name: "Phạm Quốc Dũng", receiver_phone: "0934567890", receiver_email: "dung.pham@gmail.com",
+    shipping_address: "12 Quang Trung, Gò Vấp, TP.HCM",
+    subtotal: 1590000, shipping_fee: 30000, discount_amount: 0, total_amount: 1620000,
+    payment_method: "momo", payment_status: "paid", order_status: "delivered",
+    shipping_provider: "GHTK", tracking_code: "GHTK223344", note: null,
+    cancel_reason: null, cancelled_by: null, cancelled_at: null,
+    paid_at: "2026-12-13T09:10:00", shipped_at: "2026-12-13T15:00:00", delivered_at: "2026-12-14T10:30:00", completed_at: null,
+    created_at: "2026-12-13T09:00:00", updated_at: "2026-12-14T10:30:00",
+  },
+  {
+    id: 5, user_id: 2, voucher_id: 2, voucher_code: "AURA150K", order_code: "ORD20261210005",
+    receiver_name: "Nguyễn Văn An", receiver_phone: "0909123456", receiver_email: "an.nguyen@gmail.com",
+    shipping_address: "123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP.HCM",
+    subtotal: 3550000, shipping_fee: 0, discount_amount: 150000, total_amount: 3400000,
+    payment_method: "vnpay", payment_status: "paid", order_status: "completed",
+    shipping_provider: "GHTK", tracking_code: "GHTK556677", note: "Gói quà giúp mình nhé.",
+    cancel_reason: null, cancelled_by: null, cancelled_at: null,
+    paid_at: "2026-12-10T08:10:00", shipped_at: "2026-12-11T09:00:00", delivered_at: "2026-12-12T15:00:00", completed_at: "2026-12-13T10:00:00",
+    created_at: "2026-12-10T08:00:00", updated_at: "2026-12-13T10:00:00",
+  },
+  {
+    id: 6, user_id: 4, voucher_id: null, voucher_code: null, order_code: "ORD20261212006",
+    receiver_name: "Lê Minh Châu", receiver_phone: "0923456789", receiver_email: "chau.le@gmail.com",
+    shipping_address: "45 Hai Bà Trưng, Quận 1, TP.HCM",
+    subtotal: 1190000, shipping_fee: 30000, discount_amount: 0, total_amount: 1220000,
+    payment_method: "cod", payment_status: "unpaid", order_status: "cancelled",
+    shipping_provider: null, tracking_code: null, note: "Hủy trước khi đóng gói.",
+    cancel_reason: "Khách đổi ý chọn mẫu khác", cancelled_by: 4, cancelled_at: "2026-12-12T16:25:00",
+    paid_at: null, shipped_at: null, delivered_at: null, completed_at: null,
+    created_at: "2026-12-12T15:00:00", updated_at: "2026-12-12T16:25:00",
+  },
+];
+
+// ---- Bảng `order_items` ----
+export const orderItems = [
+  { id: 1, order_id: 1, product_id: 1, product_variant_id: null, product_name: "Giày Nike Air Force 1 '07", product_thumbnail: null, variant_sku: "NIKE-AF1-07", variant_label: null, quantity: 1, original_price: 2950000, unit_price: 2650000, line_total: 2650000, created_at: "2026-12-15T09:15:00", updated_at: "2026-12-15T09:15:00" },
+  { id: 2, order_id: 1, product_id: 5, product_variant_id: null, product_name: "Túi xách Charles & Keith Gabine", product_thumbnail: null, variant_sku: "CK-GABINE-01", variant_label: null, quantity: 1, original_price: 1890000, unit_price: 1690000, line_total: 1690000, created_at: "2026-12-15T09:15:00", updated_at: "2026-12-15T09:15:00" },
+  { id: 3, order_id: 2, product_id: 4, product_variant_id: 3, product_name: "Giày Loafer Da Bò Pedro", product_thumbnail: null, variant_sku: "PEDRO-LOAF-BLK-41", variant_label: "Đen - 41", quantity: 1, original_price: 2490000, unit_price: 2490000, line_total: 2490000, created_at: "2026-12-14T11:00:00", updated_at: "2026-12-14T11:00:00" },
+  { id: 4, order_id: 3, product_id: 13, product_variant_id: 5, product_name: "Giày Nike Dunk Low Panda", product_thumbnail: null, variant_sku: "NIKE-DUNK-39", variant_label: "Trắng Đen - 39", quantity: 1, original_price: 3200000, unit_price: 2890000, line_total: 2890000, created_at: "2026-12-14T14:00:00", updated_at: "2026-12-14T14:00:00" },
+  { id: 5, order_id: 4, product_id: 6, product_variant_id: null, product_name: "Túi đeo chéo Pedro Icon", product_thumbnail: null, variant_sku: "PEDRO-BAG-01", variant_label: null, quantity: 1, original_price: 1590000, unit_price: 1590000, line_total: 1590000, created_at: "2026-12-13T09:00:00", updated_at: "2026-12-13T09:00:00" },
+  { id: 6, order_id: 5, product_id: 8, product_variant_id: null, product_name: "Nhẫn bạc 925 PNJ Đính Đá", product_thumbnail: null, variant_sku: "PNJ-RING-925", variant_label: null, quantity: 2, original_price: 750000, unit_price: 680000, line_total: 1360000, created_at: "2026-12-10T08:00:00", updated_at: "2026-12-10T08:00:00" },
+  { id: 7, order_id: 5, product_id: 9, product_variant_id: null, product_name: "Vòng tay charm Pandora Moments", product_thumbnail: null, variant_sku: "PANDORA-BRACE-01", variant_label: null, quantity: 1, original_price: 2450000, unit_price: 2190000, line_total: 2190000, created_at: "2026-12-10T08:00:00", updated_at: "2026-12-10T08:00:00" },
+  { id: 8, order_id: 6, product_id: 3, product_variant_id: 1, product_name: "Giày cao gót mũi nhọn Charles & Keith", product_thumbnail: null, variant_sku: "CK-HEEL-BLK-36", variant_label: "Đen - 36", quantity: 1, original_price: 1390000, unit_price: 1190000, line_total: 1190000, created_at: "2026-12-12T15:00:00", updated_at: "2026-12-12T15:00:00" },
+];
+
+// ---- Bảng `order_status_histories` ----
+export const orderStatusHistories = [
+  { id: 1, order_id: 1, user_id: 2, from_status: null, status: "pending", actor_role: "customer", note: "Khách hàng đặt đơn hàng mới.", created_at: "2026-12-15T09:15:00" },
+  { id: 2, order_id: 3, user_id: 2, from_status: null, status: "pending", actor_role: "customer", note: "Khách hàng đặt đơn hàng mới.", created_at: "2026-12-14T14:00:00" },
+  { id: 3, order_id: 3, user_id: 1, from_status: "pending", status: "confirmed", actor_role: "admin", note: "Admin xác nhận đơn hàng.", created_at: "2026-12-14T15:00:00" },
+  { id: 4, order_id: 3, user_id: 1, from_status: "confirmed", status: "shipping", actor_role: "admin", note: "Đã bàn giao cho GHN (GHN889911).", created_at: "2026-12-14T18:00:00" },
+  { id: 5, order_id: 5, user_id: 2, from_status: null, status: "pending", actor_role: "customer", note: "Khách hàng đặt đơn hàng mới.", created_at: "2026-12-10T08:00:00" },
+  { id: 6, order_id: 5, user_id: 1, from_status: "pending", status: "confirmed", actor_role: "admin", note: "Admin xác nhận đơn hàng.", created_at: "2026-12-10T09:30:00" },
+  { id: 7, order_id: 5, user_id: 1, from_status: "confirmed", status: "shipping", actor_role: "admin", note: "Đã bàn giao GHTK (GHTK556677).", created_at: "2026-12-11T09:00:00" },
+  { id: 8, order_id: 5, user_id: 1, from_status: "shipping", status: "delivered", actor_role: "admin", note: "Đơn hàng đã giao thành công.", created_at: "2026-12-12T15:00:00" },
+  { id: 9, order_id: 5, user_id: 2, from_status: "delivered", status: "completed", actor_role: "customer", note: "Khách xác nhận đã nhận hàng.", created_at: "2026-12-13T10:00:00" },
+  { id: 10, order_id: 6, user_id: 4, from_status: "pending", status: "cancelled", actor_role: "customer", note: "Khách đổi ý chọn mẫu khác", created_at: "2026-12-12T16:25:00" },
+];
+
+// ---- Bảng `payments` ----
+export const payments = [
+  { id: 1, order_id: 1, provider: "cod", transaction_code: null, amount: 4370000, status: "pending", payload: null, paid_at: null, created_at: "2026-12-15T09:15:00", updated_at: "2026-12-15T09:15:00" },
+  { id: 2, order_id: 2, provider: "bank_transfer", transaction_code: "BT20261214002", amount: 2490000, status: "paid", payload: "{\"bank\":\"Vietcombank\",\"code\":\"BT20261214002\"}", paid_at: "2026-12-14T11:20:00", created_at: "2026-12-14T11:00:00", updated_at: "2026-12-14T11:20:00" },
+  { id: 3, order_id: 3, provider: "vnpay", transaction_code: "VNP20261214003", amount: 2690000, status: "paid", payload: "{\"gateway\":\"vnpay\",\"code\":\"VNP20261214003\"}", paid_at: "2026-12-14T14:05:00", created_at: "2026-12-14T14:00:00", updated_at: "2026-12-14T14:05:00" },
+  { id: 4, order_id: 4, provider: "momo", transaction_code: "MOMO20261213004", amount: 1620000, status: "paid", payload: "{\"gateway\":\"momo\",\"code\":\"MOMO20261213004\"}", paid_at: "2026-12-13T09:10:00", created_at: "2026-12-13T09:00:00", updated_at: "2026-12-13T09:10:00" },
+  { id: 5, order_id: 5, provider: "vnpay", transaction_code: "VNP20261210005", amount: 3400000, status: "paid", payload: "{\"gateway\":\"vnpay\",\"code\":\"VNP20261210005\"}", paid_at: "2026-12-10T08:10:00", created_at: "2026-12-10T08:00:00", updated_at: "2026-12-10T08:10:00" },
+  { id: 6, order_id: 6, provider: "cod", transaction_code: null, amount: 1220000, status: "failed", payload: null, paid_at: null, created_at: "2026-12-12T15:00:00", updated_at: "2026-12-12T16:25:00" },
+];
+
+// ---- Bảng `voucher_usages` ----
+export const voucherUsages = [
+  { id: 1, voucher_id: 1, user_id: 2, order_id: 3, discount_amount: 200000, used_at: "2026-12-14T14:00:00" },
+  { id: 2, voucher_id: 2, user_id: 2, order_id: 5, discount_amount: 150000, used_at: "2026-12-10T08:00:00" },
+];
+
+// ---- Bảng `reviews` ----
+export const reviews = [
+  { id: 1, user_id: 2, product_id: 8, order_id: 5, order_item_id: 6, rating: 5, comment: "Nhẫn bạc sáng đẹp, đúng size, đóng gói rất cẩn thận!", images: null, status: 1, created_at: "2026-12-13T12:00:00", updated_at: "2026-12-13T12:00:00" },
+  { id: 2, user_id: 2, product_id: 9, order_id: 5, order_item_id: 7, rating: 5, comment: "Hộp quà sang trọng, giao hàng nhanh.", images: null, status: 1, created_at: "2026-12-13T12:05:00", updated_at: "2026-12-13T12:05:00" },
+  { id: 3, user_id: 5, product_id: 6, order_id: 4, order_item_id: 5, rating: 4, comment: "Túi đẹp, da mềm, vừa vặn khi đi chơi cuối tuần.", images: null, status: 1, created_at: "2026-12-14T15:00:00", updated_at: "2026-12-14T15:00:00" },
+];
+
+// ---- Bảng `wishlists` ----
+export const wishlists = [
+  { id: 1, user_id: 2, product_id: 1, created_at: "2026-12-11T08:00:00" },
+  { id: 2, user_id: 2, product_id: 5, created_at: "2026-12-11T08:05:00" },
+  { id: 3, user_id: 2, product_id: 13, created_at: "2026-12-11T08:10:00" },
+];
+
+// ---- Bảng `topics` ----
+export const topics = [
+  { id: 1, name: "Xu hướng thời trang", slug: "xu-huong-thoi-trang", description: "Cập nhật xu hướng phối giày, túi xách và phụ kiện mới nhất.", status: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 2, name: "Mẹo bảo quản phụ kiện", slug: "meo-bao-quan-phu-kien", description: "Hướng dẫn vệ sinh giày da, túi xách và trang sức bạc 925.", status: 1, created_at: "2026-11-01T08:05:00", updated_at: "2026-11-01T08:05:00" },
+  { id: 3, name: "Khuyến mãi & Sự kiện", slug: "khuyen-mai-su-kien", description: "Thông tin các chương trình ưu đãi tại Aura Accessories.", status: 1, created_at: "2026-11-01T08:10:00", updated_at: "2026-11-01T08:10:00" },
+];
+
+// ---- Bảng `posts` ----
+export const posts = [
+  { id: 1, topic_id: 1, user_id: 1, title: "5 Cách Phối Sneaker Trắng Năng Động", slug: "5-cach-phoi-sneaker-trang", excerpt: "Sneaker trắng luôn dễ phối trong mọi dịp.", content: "<p>Kết hợp sneaker trắng với quần jeans hoặc blazer để tạo vẻ ngoài thanh lịch mà vẫn trẻ trung...</p>", thumbnail: null, views: 320, status: 1, published_at: "2026-11-20T08:00:00", created_at: "2026-11-19T08:00:00", updated_at: "2026-12-01T08:00:00" },
+  { id: 2, topic_id: 2, user_id: 1, title: "Bí Quyết Bảo Quản Trang Sức Bạc 925", slug: "bi-quyet-bao-quan-bac-925", excerpt: "Giữ trang sức bạc luôn sáng bóng như mới.", content: "<p>Lau nhẹ bằng khăn mềm và bảo quản nơi khô ráo, tránh tiếp xúc trực tiếp với hóa chất...</p>", thumbnail: null, views: 215, status: 1, published_at: "2026-11-25T09:00:00", created_at: "2026-11-24T09:00:00", updated_at: "2026-12-02T09:00:00" },
+  { id: 3, topic_id: 3, user_id: 1, title: "Ưu Đãi Cuối Năm: Mã WELCOME10 Giảm 10%", slug: "uu-dai-cuoi-nam-welcome10", excerpt: "Nhập mã WELCOME10 cho đơn từ 500.000đ.", content: "<p>Giảm ngay 10% tối đa 200.000đ cho đơn đầu tiên tại hệ thống Aura Accessories...</p>", thumbnail: null, views: 180, status: 1, published_at: "2026-12-01T10:00:00", created_at: "2026-11-30T10:00:00", updated_at: "2026-12-01T10:00:00" },
+  { id: 4, topic_id: 1, user_id: 1, title: "Xu hướng túi xách công sở đầu năm 2027", slug: "xu-huong-tui-xach-2027", excerpt: "Điểm qua những phom dáng túi được yêu thích nhất.", content: "<p>Bài viết đang được biên tập...</p>", thumbnail: null, views: 0, status: 0, published_at: null, created_at: "2026-12-15T08:00:00", updated_at: "2026-12-15T08:00:00" },
+];
+
+// ---- Bảng `pages` ----
+export const pages = [
+  { id: 1, title: "Giới thiệu về Aura Accessories", slug: "gioi-thieu", content: "<p>Aura Accessories chuyên cung cấp giày dép, túi xách và trang sức chính hãng.</p>", status: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 2, title: "Chính sách đổi trả & bảo hành", slug: "chinh-sach-doi-tra", content: "<p>Hỗ trợ đổi size hoặc hoàn tiền trong vòng 7 ngày kể từ ngày nhận hàng.</p>", status: 1, created_at: "2026-11-01T08:05:00", updated_at: "2026-11-01T08:05:00" },
+  { id: 3, title: "Hướng dẫn mua hàng & thanh toán", slug: "huong-dan-mua-hang", content: "<p>Hỗ trợ thanh toán COD, chuyển khoản ngân hàng, VNPay và ví MoMo.</p>", status: 1, created_at: "2026-11-01T08:10:00", updated_at: "2026-11-01T08:10:00" },
+];
+
+// ---- Bảng `menus` ----
+export const menus = [
+  { id: 1, parent_id: null, name: "Trang chủ", url: "/", position: "header", sort_order: 1, is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 2, parent_id: null, name: "Sản phẩm", url: "/products", position: "header", sort_order: 2, is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 3, parent_id: null, name: "Bài viết", url: "/posts", position: "header", sort_order: 3, is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 4, parent_id: null, name: "Liên hệ", url: "/contact", position: "header", sort_order: 4, is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 5, parent_id: null, name: "Giới thiệu", url: "/pages/gioi-thieu", position: "footer", sort_order: 1, is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 6, parent_id: null, name: "Chính sách đổi trả", url: "/pages/chinh-sach-doi-tra", position: "footer", sort_order: 2, is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 7, parent_id: null, name: "Hướng dẫn mua hàng", url: "/pages/huong-dan-mua-hang", position: "footer", sort_order: 3, is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+];
+
+// ---- Bảng `banners` ----
+export const banners = [
+  { id: 1, title: "Bộ Sưu Tập Sneaker 2026", subtitle: "Nike & Adidas chính hãng - Giảm đến 15%", image_url: "banners/banner-sneaker-2026.jpg", link_url: "/products?category=giay-sneaker", position: "home_slider", sort_order: 1, is_active: 1, created_at: "2026-11-01T08:00:00", updated_at: "2026-11-01T08:00:00" },
+  { id: 2, title: "Túi Xách Công Sở Thanh Lịch", subtitle: "Charles & Keith & Pedro New Arrivals", image_url: "banners/banner-tuixach.jpg", link_url: "/products?category=tui-xach", position: "home_slider", sort_order: 2, is_active: 1, created_at: "2026-11-01T08:05:00", updated_at: "2026-11-01T08:05:00" },
+  { id: 3, title: "Trang Sức Bạc 925 Tinh Xảo", subtitle: "Quà tặng ý nghĩa từ PNJ & Pandora", image_url: "banners/banner-trangsuc.jpg", link_url: "/products?category=trang-suc", position: "home_promo", sort_order: 1, is_active: 1, created_at: "2026-11-01T08:10:00", updated_at: "2026-11-01T08:10:00" },
+];
+
+// ---- Bảng `contacts` ----
+export const contacts = [
+  { id: 1, name: "Hoàng Thị Lan", email: "lan.hoang@gmail.com", phone: "0944556677", subject: "Tư vấn chọn size giày Nike AF1", message: "Chân 38.5 nên chọn size 39 phải không ạ?", reply_content: null, replied_by: null, status: "pending", replied_at: null, created_at: "2026-12-14T10:00:00", updated_at: "2026-12-14T10:00:00" },
+  { id: 2, name: "Vũ Quốc Đạt", email: "dat.vu@gmail.com", phone: "0977889900", subject: "Hỏi về gói quà Pandora", message: "Shop có hỗ trợ hộp quà kèm thiệp viết tay không?", reply_content: "Dạ có hỗ trợ miễn phí hộp quà chính hãng và thiệp ạ.", replied_by: 1, status: "replied", replied_at: "2026-12-13T16:00:00", created_at: "2026-12-13T14:20:00", updated_at: "2026-12-13T16:00:00" },
+  { id: 3, name: "Ngô Minh Thư", email: "thu.ngo@gmail.com", phone: null, subject: "Kiểm tra bảo hành túi Charles & Keith", message: "Túi mua tháng trước bị bung đường chỉ thì đổi thế nào ạ?", reply_content: null, replied_by: null, status: "pending", replied_at: null, created_at: "2026-12-15T08:45:00", updated_at: "2026-12-15T08:45:00" },
+];
+
+// ---- Bảng `settings` ----
+export const settings = {
+  id: 1,
+  site_name: "Aura Accessories",
+  logo: null,
+  favicon: null,
+  email: "cskh@aura.vn",
+  phone: "1900 6868",
+  address: "123 Lê Lợi, Phường Bến Thành, Quận 1, TP.HCM",
+  facebook_url: "https://facebook.com/aura.accessories",
+  instagram_url: "https://instagram.com/aura.accessories",
+  youtube_url: "https://youtube.com/@auraaccessories",
+  meta_title: "Aura Accessories - Giày dép, Túi xách & Trang sức chính hãng",
+  meta_description: "Hệ thống bán lẻ giày sneaker, túi xách thời trang và trang sức bạc 925 chính hãng.",
+  created_at: "2026-11-01T08:00:00",
+  updated_at: "2026-11-01T08:00:00",
+};
+
+// ---- Bảng `stock_transactions` & `stock_transaction_items` ----
+export const stockTransactions = [
+  { id: 1, user_id: 1, order_id: null, code: "PN20261201001", type: "import", supplier_name: "Nhà phân phối Nike Việt Nam", reason: "Nhập hàng định kỳ tháng 12", note: "Kiểm đủ tem nhãn chính hãng.", total_amount: 36000000, created_at: "2026-12-01T09:00:00", updated_at: "2026-12-01T09:00:00" },
+  { id: 2, user_id: 1, order_id: 3, code: "PX20261214001", type: "export", supplier_name: null, reason: "Xuất kho theo đơn hàng ORD20261214003", note: "Giao qua GHN", total_amount: 2890000, created_at: "2026-12-14T18:00:00", updated_at: "2026-12-14T18:00:00" },
+  { id: 3, user_id: 1, order_id: null, code: "PN20261216002", type: "import", supplier_name: "Charles & Keith Việt Nam", reason: "Bổ sung mẫu bán chạy cuối năm", note: "Lô hàng gồm túi Gabine.", total_amount: 11000000, created_at: "2026-12-16T08:30:00", updated_at: "2026-12-16T08:30:00" },
+];
+
+export const stockTransactionItems = [
+  { id: 1, stock_transaction_id: 1, product_id: 1, product_variant_id: null, quantity: 20, unit_price: 1800000, line_total: 36000000, created_at: "2026-12-01T09:00:00", updated_at: "2026-12-01T09:00:00" },
+  { id: 2, stock_transaction_id: 2, product_id: 13, product_variant_id: 5, quantity: 1, unit_price: 2890000, line_total: 2890000, created_at: "2026-12-14T18:00:00", updated_at: "2026-12-14T18:00:00" },
+  { id: 3, stock_transaction_id: 3, product_id: 5, product_variant_id: null, quantity: 10, unit_price: 1100000, line_total: 11000000, created_at: "2026-12-16T08:30:00", updated_at: "2026-12-16T08:30:00" },
 ];
 
 // ---- Các hàm truy vấn dữ liệu mẫu ----
 export function getProductBySlug(slug) {
-  return products.find((p) => p.slug === slug && p.status === 1);
+  return products.find((p) => p.slug === slug && p.status === 1 && !p.deleted_at);
 }
 
 export function getProductById(id) {
   return products.find((p) => p.id === Number(id));
 }
 
+export function getProductVariants(productId) {
+  return productVariants.filter((v) => v.product_id === Number(productId) && !v.deleted_at);
+}
+
+export function getProductImages(productId) {
+  return productImages
+    .filter((img) => img.product_id === Number(productId))
+    .sort((a, b) => a.sort_order - b.sort_order);
+}
+
+export function getProductReviews(productId) {
+  return reviews.filter((r) => r.product_id === Number(productId) && r.status === 1);
+}
+
 export function getCategoryName(id) {
-  return categories.find((c) => c.id === id)?.name ?? "—";
+  return categories.find((c) => c.id === Number(id))?.name ?? "—";
 }
 
 export function getBrandName(id) {
-  return brands.find((b) => b.id === id)?.name ?? "—";
+  return brands.find((b) => b.id === Number(id))?.name ?? "—";
 }
 
-// Ghép giỏ hàng với thông tin sản phẩm để hiển thị
-export function getCartLines() {
-  return cartItems.map((item) => ({
-    ...item,
-    product: getProductById(item.product_id),
-    subtotal: item.price * item.quantity,
-  }));
+export function getTopicName(id) {
+  return topics.find((t) => t.id === Number(id))?.name ?? "—";
 }
 
-// ---- Dữ liệu cho các trang phần B ----
-export const settings = {
-  site_name: "E-Shop",
-  hotline: "1900 1234",
-  email: "hotro@eshop.vn",
-  address: "12 Nguyễn Văn Bảo, Gò Vấp, TP.HCM",
-  facebook: "https://facebook.com/eshop",
-  shipping_fee: 30000,
-  free_shipping_from: 500000,
-};
+export function getUserById(id) {
+  return users.find((u) => u.id === Number(id));
+}
 
-export const orderItems = [
-  { id: 1, order_id: 1, product_id: 1, product_name: "iPhone 16 128GB", price: 21490000, quantity: 1, subtotal: 21490000 },
-  { id: 2, order_id: 3, product_id: 5, product_name: "MacBook Air M3 13 inch", price: 25990000, quantity: 1, subtotal: 25990000 },
-  { id: 3, order_id: 3, product_id: 12, product_name: "Chuột Logitech MX Master 3S", price: 2190000, quantity: 1, subtotal: 2190000 },
-  { id: 4, order_id: 5, product_id: 9, product_name: "iPad Air M2 11 inch", price: 15490000, quantity: 1, subtotal: 15490000 },
-];
+export function getUserAddresses(userId) {
+  return userAddresses.filter((a) => a.user_id === Number(userId));
+}
 
-export const postCategories = [
-  { id: 1, name: "Tin công nghệ", slug: "tin-cong-nghe", status: 1 },
-  { id: 2, name: "Khuyến mãi", slug: "khuyen-mai", status: 1 },
-  { id: 3, name: "Hướng dẫn", slug: "huong-dan", status: 1 },
-];
-
-export const posts = [
-  { id: 1, post_category_id: 1, title: "iPhone 16 có gì mới?", slug: "iphone-16-co-gi-moi", summary: "Tổng hợp các điểm mới đáng chú ý trên iPhone 16.", content: "<p>iPhone 16 dùng chip A18, thêm nút Camera Control...</p>", thumbnail: null, view_count: 120, status: 1, published_at: "2026-09-10T08:00:00" },
-  { id: 2, post_category_id: 2, title: "Giảm đến 10% cho laptop mùa tựu trường", slug: "giam-gia-laptop-tuu-truong", summary: "Nhập mã GIAM10 để được giảm giá khi mua laptop.", content: "<p>Chương trình áp dụng đến hết tháng 12...</p>", thumbnail: null, view_count: 85, status: 1, published_at: "2026-09-15T08:00:00" },
-  { id: 3, post_category_id: 3, title: "Cách chọn tai nghe chống ồn", slug: "cach-chon-tai-nghe-chong-on", summary: "Những tiêu chí cần biết trước khi mua tai nghe.", content: "<p>Chống ồn chủ động (ANC) là...</p>", thumbnail: null, view_count: 40, status: 1, published_at: "2026-09-20T08:00:00" },
-  { id: 4, post_category_id: 1, title: "So sánh MacBook Air M3 và M4", slug: "so-sanh-macbook-air-m3-m4", summary: "Nên mua bản nào?", content: "<p>Bài viết đang soạn...</p>", thumbnail: null, view_count: 0, status: 0, published_at: null },
-];
-
-export const pages = [
-  { id: 1, title: "Giới thiệu", slug: "gioi-thieu", content: "<p>E-Shop là website bán hàng công nghệ...</p>", status: 1, updated_at: "2026-09-01T08:00:00" },
-  { id: 2, title: "Chính sách đổi trả", slug: "chinh-sach-doi-tra", content: "<p>Đổi trả trong 7 ngày nếu sản phẩm lỗi do nhà sản xuất...</p>", status: 1, updated_at: "2026-09-01T08:00:00" },
-  { id: 3, title: "Hướng dẫn mua hàng", slug: "huong-dan-mua-hang", content: "<p>Bước 1: chọn sản phẩm. Bước 2: thêm vào giỏ...</p>", status: 1, updated_at: "2026-09-01T08:00:00" },
-];
-
-// position: header | footer | sidebar; parent_id: menu cha (menu 2 cấp)
-export const menus = [
-  { id: 1, parent_id: null, name: "Trang chủ", link: "/", position: "header", sort_order: 1, status: 1 },
-  { id: 2, parent_id: null, name: "Sản phẩm", link: "/products", position: "header", sort_order: 2, status: 1 },
-  { id: 3, parent_id: null, name: "Tin tức", link: "/posts", position: "header", sort_order: 3, status: 1 },
-  { id: 4, parent_id: null, name: "Liên hệ", link: "/contact", position: "header", sort_order: 4, status: 1 },
-  { id: 5, parent_id: null, name: "Giới thiệu", link: "/pages/gioi-thieu", position: "footer", sort_order: 1, status: 1 },
-  { id: 6, parent_id: null, name: "Chính sách đổi trả", link: "/pages/chinh-sach-doi-tra", position: "footer", sort_order: 2, status: 1 },
-  { id: 7, parent_id: null, name: "Hướng dẫn mua hàng", link: "/pages/huong-dan-mua-hang", position: "footer", sort_order: 3, status: 1 },
-];
-
-export const banners = [
-  { id: 1, title: "Công nghệ chính hãng – Giá tốt mỗi ngày", image: null, link: "/products", position: "slider", sort_order: 1, status: 1 },
-  { id: 2, title: "Laptop mùa tựu trường giảm đến 10%", image: null, link: "/products?category=laptop", position: "slider", sort_order: 2, status: 1 },
-];
-
-// discount_type: percent (theo %) | fixed (số tiền)
-export const promotions = [
-  { id: 1, code: "GIAM10", name: "Giảm 10% tối đa 200.000đ", discount_type: "percent", discount_value: 10, max_discount: 200000, min_order_value: 500000, quantity: 100, used_count: 12, start_date: "2026-09-01T00:00:00", end_date: "2026-12-31T23:59:59", status: 1 },
-  { id: 2, code: "FREESHIP", name: "Giảm 30.000đ", discount_type: "fixed", discount_value: 30000, max_discount: null, min_order_value: 0, quantity: 50, used_count: 50, start_date: "2026-08-01T00:00:00", end_date: "2026-08-31T23:59:59", status: 1 },
-];
-
-export const contacts = [
-  { id: 1, full_name: "Ngô Thị Lan", email: "lan.ngo@gmail.com", phone: "0967890123", subject: "Tư vấn laptop", message: "Mình cần laptop học lập trình, tầm 15 triệu.", status: 0, reply_note: null, created_at: "2026-09-25T10:00:00" },
-  { id: 2, full_name: "Bùi Văn Nam", email: "nam.bui@gmail.com", phone: null, subject: "Bảo hành", message: "Chuột bị lỗi click đúp.", status: 1, reply_note: "Đã gọi hướng dẫn gửi bảo hành.", created_at: "2026-09-20T15:30:00" },
-];
-
-// type: in (phiếu nhập) | out (phiếu xuất)
-export const stockReceipts = [
-  { id: 1, code: "PN2609200001", type: "in", supplier: "Công ty ABC", reason: null, total_amount: 200000000, admin: "Quản trị viên", created_at: "2026-09-20T09:00:00" },
-  { id: 2, code: "PX2609220001", type: "out", supplier: null, reason: "Hàng lỗi trả nhà cung cấp", total_amount: 0, admin: "Quản trị viên", created_at: "2026-09-22T14:00:00" },
-];
+// Ghép giỏ hàng với sản phẩm & biến thể để hiển thị giá thực bán
+export function getCartLines(cartId = 1) {
+  return cartItems
+    .filter((item) => item.cart_id === Number(cartId))
+    .map((item) => {
+      const product = getProductById(item.product_id);
+      const variant = item.product_variant_id
+        ? productVariants.find((v) => v.id === item.product_variant_id) ?? null
+        : null;
+      const unit_price = variant?.sale_price ?? variant?.price ?? product?.sale_price ?? product?.price ?? 0;
+      return {
+        ...item,
+        product,
+        variant,
+        unit_price,
+        line_total: unit_price * item.quantity,
+      };
+    });
+}
 
 export function getOrderItems(orderId) {
   return orderItems.filter((i) => i.order_id === Number(orderId));
+}
+
+export function getOrderHistories(orderId) {
+  return orderStatusHistories.filter((h) => h.order_id === Number(orderId));
+}
+
+export function getOrderPayment(orderId) {
+  return payments.find((p) => p.order_id === Number(orderId)) ?? null;
+}
+
+export function getStockTransactionItems(transactionId) {
+  return stockTransactionItems.filter((i) => i.stock_transaction_id === Number(transactionId));
 }
