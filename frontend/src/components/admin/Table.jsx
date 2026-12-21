@@ -1,19 +1,28 @@
 // Khung bảng dùng chung cho các trang quản lý
-export default function Table({ headers, children }) {
+export default function Table({ headers, children, caption }) {
   return (
-    <div className="overflow-x-auto rounded-lg border bg-white">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 text-left text-gray-600">
-          <tr>
-            {headers.map((h) => (
-              <th key={h} className="px-4 py-3 font-medium">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="[&_td]:border-t [&_td]:px-4 [&_td]:py-3">{children}</tbody>
-      </table>
+    <div className="admin-card min-w-0 overflow-hidden">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          {caption && <caption className="sr-only">{caption}</caption>}
+          <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold tracking-wide text-slate-600 uppercase">
+            <tr>
+              {headers.map((h) => {
+                const label = typeof h === "string" ? h : h.label;
+                const className = typeof h === "string" ? "" : h.className ?? "";
+                return (
+                  <th key={label} scope="col" className={`whitespace-nowrap px-3.5 py-3 ${className}`}>
+                    {label}
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 [&_td]:px-3.5 [&_td]:py-3 [&_tr]:transition-colors [&_tr:hover]:bg-slate-50/70">
+            {children}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

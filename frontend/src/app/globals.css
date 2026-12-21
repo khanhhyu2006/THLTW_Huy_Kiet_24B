@@ -1,31 +1,87 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-brand: #2563eb;  /* màu chủ đạo: xanh dương */
-  --color-accent: #dc2626; /* màu nhấn: giá khuyến mãi */
+  --color-brand: #2563eb;       /* màu chủ đạo: xanh dương */
+  --color-brand-hover: #1d4ed8;
+  --color-brand-soft: #eff6ff;
+  --color-accent: #dc2626;      /* màu nhấn: giá khuyến mãi / cảnh báo */
   --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
 }
 
-/* Tailwind 4 mặc định viền màu chữ (đen) -> đổi sang xám nhạt */
+/* Tailwind 4 mặc định viền màu chữ (đen) -> đổi sang slate nhạt */
 @layer base {
   *, ::before, ::after {
-    border-color: var(--color-gray-200);
+    border-color: var(--color-slate-200);
+  }
+
+  ::selection {
+    background-color: #dbeafe;
+    color: #0f172a;
+  }
+
+  input, textarea, select {
+    caret-color: var(--color-brand);
+  }
+
+  a, button, input, select, textarea, [tabindex] {
+    outline-color: var(--color-brand);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 body {
-  @apply bg-gray-50 text-gray-800 antialiased;
+  @apply bg-slate-50 text-slate-800 antialiased;
 }
 
-/* Lớp dùng chung cho ô nhập liệu và nút */
+/* Lớp dùng chung cho ô nhập liệu, nút bấm và khung bảng/thẻ */
 @layer components {
   .input {
-    @apply w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand;
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
   }
+
+  .input-error {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/15;
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:opacity-90;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-2xs transition-colors duration-150 hover:bg-brand-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
+
   .btn-outline {
-    @apply inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm hover:bg-gray-100;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-2xs transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
+
+  .btn-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-2xs transition-colors duration-150 hover:bg-red-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .admin-card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-2xs;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
