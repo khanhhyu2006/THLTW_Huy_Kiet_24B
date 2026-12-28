@@ -12,13 +12,14 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
     // GET /api/admin/products?page=&per_page=&keyword=&category_id=&brand_id=&status=&all=
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Product::with(['category', 'brand'])->orderByDesc('id');
+        $query = Product::with(['category', 'brand'])->orderBy('id');
 
         return $this->respondFilteredList($request, $query);
     }
@@ -58,7 +59,12 @@ class ProductController extends Controller
     // POST /api/admin/products
     public function store(ProductRequest $request): JsonResponse
     {
-        $product = Product::create($request->validated());
+        $data = $request->validated();
+        if ($request->hasFile('thumbnail')) {
+            $data['thumbnail'] = $request->file('thumbnail')->store('products', 'public');
+        }
+
+        $product = Product::create($data);
 
         return (new ProductResource($product->refresh()->load(['category', 'brand'])))
             ->additional(['message' => 'Thêm sản phẩm thành công.'])
@@ -77,7 +83,17 @@ class ProductController extends Controller
     // PUT/PATCH /api/admin/products/{product}
     public function update(ProductRequest $request, Product $product): ProductResource
     {
-        $product->update($request->validated());
+        $data = $request->validated();
+        if ($request->hasFile('thumbnail')) {
+            if ($product->thumbnail && Storage::disk('public')->exists($product->thumbnail)) {
+                Storage::disk('public')->delete($product->thumbnail);
+            }
+            $data['thumbnail'] = $request->file('thumbnail')->store('products', 'public');
+        } else {
+            unset($data['thumbnail']);
+        }
+
+        $product->update($data);
 
         return (new ProductResource($product->refresh()->load(['category', 'brand'])))
             ->additional(['message' => 'Cập nhật sản phẩm thành công.']);
@@ -126,6 +142,10 @@ class ProductController extends Controller
                 ['message' => 'Không thể xóa vĩnh viễn: sản phẩm đang có trong phiếu nhập/xuất kho.'],
                 422
             );
+        }
+
+        if ($product->thumbnail && Storage::disk('public')->exists($product->thumbnail)) {
+            Storage::disk('public')->delete($product->thumbnail);
         }
 
         $product->forceDelete();

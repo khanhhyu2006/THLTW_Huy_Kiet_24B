@@ -98,7 +98,8 @@ Route::middleware('auth:sanctum')->prefix('cart')->group(function () {
 // =========================================================================
 // 2. ADMIN API (QUẢN TRỊ)
 // =========================================================================
-Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
+// Tạm bỏ ->middleware('auth:sanctum') để test Buổi 2 (sẽ bật lại ở Buổi 5 đăng nhập)
+Route::prefix('admin')->group(function () {
     // Thùng rác & Xóa mềm Danh mục (đặt TRƯỚC apiResource)
     Route::get('categories/trash', [AdminCategoryController::class, 'trash']);
     Route::get('categories/trashed', [AdminCategoryController::class, 'trash']);
