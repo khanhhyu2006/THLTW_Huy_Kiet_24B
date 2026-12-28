@@ -1,10 +1,7 @@
 import AdminShell from "@/components/admin/AdminShell";
 
 export const metadata = {
-  title: {
-    default: "Quản trị hệ thống",
-    template: "%s | Admin — Aura Accessories",
-  },
+  title: { default: "Quản trị", template: "%s | Admin" },
 };
 
 export default function AdminLayout({ children }) {

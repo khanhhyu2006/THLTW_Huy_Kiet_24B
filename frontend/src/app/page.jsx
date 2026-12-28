@@ -1,2 +1,2 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
-export default function HomePage() { return <PagePlaceholder title="Tổng quan quản trị" kind="products" />; }
+import PageHeader from "@/components/admin/PageHeader";
+export default function HomePage() { return <section><PageHeader title="Tổng quan quản trị" description="Dữ liệu mẫu, thao tác chỉ ở giao diện." /></section>; }

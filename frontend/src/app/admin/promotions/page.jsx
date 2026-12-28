@@ -1,144 +1,74 @@
-import Link from "next/link";
-import { PlusIcon, SearchIcon, TicketIcon } from "@/components/admin/Icons";
-import PageHeader from "@/components/admin/PageHeader";
-import PromotionsTableClient from "@/components/admin/promotions/PromotionsTableClient";
-import StatCard from "@/components/admin/StatCard";
 import { vouchers } from "@/data/mock";
+import { formatPrice, formatDate } from "@/lib/format";
+import PageHeader from "@/components/admin/PageHeader";
+import Table from "@/components/admin/Table";
 
-export const metadata = {
-  title: "Quản lý khuyến mãi",
-};
+export const metadata = { title: "Quản lý khuyến mãi" };
 
-// Mốc tham chiếu cố định khớp bộ dữ liệu mẫu tháng 12/2026
-const REF_NOW_MS = new Date("2026-12-21T12:00:00").getTime();
-
-function classifyVoucher(v) {
-  const end = new Date(v.end_date.replace(" ", "T")).getTime();
-  if (end < REF_NOW_MS) return "expired";
-  if (v.is_active !== 1) return "paused";
-  return "active";
+// Tình trạng của mã tại thời điểm hiện tại
+function stateOf(v) {
+  const now = new Date();
+  if (v.is_active !== 1) return ["Tạm tắt", "bg-red-100 text-red-700"];
+  if (now < new Date(v.start_date)) {
+    return ["Sắp diễn ra", "bg-blue-100 text-blue-700"];
+  }
+  if (
+    now > new Date(v.end_date) ||
+    (v.usage_limit && v.used_count >= v.usage_limit)
+  ) {
+    return ["Hết hạn", "bg-gray-200 text-gray-600"];
+  }
+  return ["Đang chạy", "bg-green-100 text-green-700"];
 }
 
-export default async function AdminPromotionsPage({ searchParams }) {
-  const sp = await searchParams;
-  const q = (sp?.q ?? "").trim();
-  const type = sp?.type ?? "";
-  const state = sp?.state ?? "";
-
-  const filtered = vouchers.filter((v) => {
-    if (type && v.discount_type !== type) return false;
-    if (state && classifyVoucher(v) !== state) return false;
-    if (q) {
-      const keyword = q.toLowerCase();
-      const matched =
-        v.code.toLowerCase().includes(keyword) ||
-        (v.name ?? "").toLowerCase().includes(keyword) ||
-        (v.description ?? "").toLowerCase().includes(keyword);
-      if (!matched) return false;
-    }
-    return true;
-  });
-
-  const activeCount = vouchers.filter((v) => classifyVoucher(v) === "active").length;
-  const expiredCount = vouchers.filter((v) => classifyVoucher(v) === "expired").length;
-  const totalUses = vouchers.reduce((sum, v) => sum + v.used_count, 0);
-  const hasFilters = Boolean(q || type || state);
-
+export default function AdminPromotionsPage() {
   return (
-    <div className="space-y-6">
+    <div>
       <PageHeader
         title="Quản lý khuyến mãi"
-        description="Thiết lập mã giảm giá theo phần trăm hoặc số tiền cố định, giới hạn lượt dùng và thời gian áp dụng."
-        breadcrumbs={[
-          { label: "Admin", href: "/admin" },
-          { label: "Khuyến mãi" },
+        actionHref="/admin/promotions/create"
+        actionLabel="+ Thêm mã"
+      />
+      <Table
+        headers={[
+          "Mã",
+          "Tên chương trình",
+          "Mức giảm",
+          "Đơn tối thiểu",
+          "Đã dùng",
+          "Thời gian",
+          "Tình trạng",
         ]}
-        actions={
-          <Link href="/admin/promotions/create" className="btn">
-            <PlusIcon className="h-4 w-4" />
-            Tạo mã khuyến mãi
-          </Link>
-        }
-      />
-
-      <section aria-label="Thống kê khuyến mãi" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Tổng mã voucher" value={vouchers.length} icon={TicketIcon} tone="brand" />
-        <StatCard label="Đang áp dụng" value={activeCount} tone="success" />
-        <StatCard label="Đã hết hạn" value={expiredCount} tone="default" />
-        <StatCard
-          label="Tổng lượt đã dùng"
-          value={totalUses}
-          hint="Tính trên tất cả chiến dịch"
-          tone="warning"
-        />
-      </section>
-
-      <form
-        method="GET"
-        action="/admin/promotions"
-        className="admin-card flex flex-col gap-3 p-4 lg:flex-row lg:items-end"
       >
-        <div className="flex-1">
-          <label htmlFor="promo-q" className="mb-1 block text-xs font-medium text-slate-600">
-            Tìm mã hoặc tên chương trình
-          </label>
-          <div className="relative">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-              <SearchIcon className="h-4 w-4" />
-            </span>
-            <input
-              id="promo-q"
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder="Ví dụ: WELCOME10, FREESHIP..."
-              className="input pl-9"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:flex sm:items-end">
-          <div className="sm:w-44">
-            <label htmlFor="promo-type" className="mb-1 block text-xs font-medium text-slate-600">
-              Loại giảm giá
-            </label>
-            <select id="promo-type" name="type" defaultValue={type} className="input">
-              <option value="">Tất cả loại</option>
-              <option value="percent">Theo phần trăm (%)</option>
-              <option value="fixed">Số tiền cố định (₫)</option>
-            </select>
-          </div>
-
-          <div className="sm:w-44">
-            <label htmlFor="promo-state" className="mb-1 block text-xs font-medium text-slate-600">
-              Trạng thái
-            </label>
-            <select id="promo-state" name="state" defaultValue={state} className="input">
-              <option value="">Tất cả</option>
-              <option value="active">Đang áp dụng</option>
-              <option value="paused">Tạm dừng</option>
-              <option value="expired">Đã hết hạn</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button type="submit" className="btn">
-            Lọc
-          </button>
-          {hasFilters && (
-            <Link href="/admin/promotions" className="btn-outline">
-              Xóa lọc
-            </Link>
-          )}
-        </div>
-      </form>
-
-      <PromotionsTableClient
-        key={`${q}-${type}-${state}`}
-        initialVouchers={filtered}
-        referenceTimestamp={REF_NOW_MS}
-      />
+        {vouchers.map((v) => {
+          const [label, color] = stateOf(v);
+          return (
+            <tr key={v.id}>
+              <td className="font-mono font-semibold">{v.code}</td>
+              <td>{v.name}</td>
+              <td>
+                {v.discount_type === "percent"
+                  ? `${v.discount_value}%`
+                  : formatPrice(v.discount_value)}
+              </td>
+              <td>{formatPrice(v.min_order_value)}</td>
+              <td>
+                {v.used_count}/{v.usage_limit ?? "∞"}
+              </td>
+              <td className="whitespace-nowrap text-xs">
+                {formatDate(v.start_date)}
+                <br />
+                {formatDate(v.end_date)}
+              </td>
+              <td>
+                <span className={`rounded-full px-2 py-0.5 text-xs ${color}`}>
+                  {label}
+                </span>
+              </td>
+            </tr>
+          );
+        })}
+      </Table>
     </div>
   );
 }

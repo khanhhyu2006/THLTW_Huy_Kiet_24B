@@ -1,35 +1,133 @@
 import Link from "next/link";
-import { PlusIcon } from "@/components/admin/Icons";
-import MenusManagerClient from "@/components/admin/menus/MenusManagerClient";
-import PageHeader from "@/components/admin/PageHeader";
 import { menus } from "@/data/mock";
+import PageHeader from "@/components/admin/PageHeader";
+import StatusBadge from "@/components/admin/StatusBadge";
+import Table from "@/components/admin/Table";
+import DemoForm from "@/components/ui/DemoForm";
+import Field from "@/components/ui/Field";
 
-export const metadata = {
-  title: "Quản lý menu điều hướng",
+export const metadata = { title: "Quản lý menu" };
+
+const POSITIONS = {
+  header: "Đầu trang",
+  footer: "Chân trang",
+  sidebar: "Cột bên",
 };
 
 export default async function AdminMenusPage({ searchParams }) {
-  const sp = await searchParams;
-  const position = sp?.position === "footer" ? "footer" : "header";
+  const { position = "header", edit } = await searchParams;
+  const list = menus
+    .filter((m) => m.position === position)
+    .sort((a, b) => a.sort_order - b.sort_order);
+  const editing = menus.find((m) => m.id === Number(edit));
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Quản lý menu điều hướng"
-        description="Sắp xếp các liên kết trên thanh điều hướng đầu trang (Header) và chân trang (Footer)."
-        breadcrumbs={[
-          { label: "Admin", href: "/admin" },
-          { label: "Menu điều hướng" },
-        ]}
-        actions={
-          <Link href={`/admin/menus/create?position=${position}`} className="btn">
-            <PlusIcon className="h-4 w-4" />
-            Thêm mục menu
-          </Link>
-        }
-      />
+    <div>
+      <PageHeader title="Quản lý menu" />
 
-      <MenusManagerClient initialMenus={menus} initialPosition={position} />
+      <div className="mb-4 flex gap-2">
+        {Object.entries(POSITIONS).map(([key, label]) => (
+          <Link
+            key={key}
+            href={`/admin/menus?position=${key}`}
+            className={key === position ? "btn" : "btn-outline"}
+          >
+            {label}
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[320px_1fr]">
+        <DemoForm
+          key={editing?.id ?? "new"}
+          className="h-fit space-y-4 rounded-lg border bg-white p-5"
+        >
+          <h2 className="font-semibold">
+            {editing ? `Sửa: ${editing.name}` : "Thêm mục menu"}
+          </h2>
+          <Field label="Tên hiển thị">
+            <input
+              name="name"
+              defaultValue={editing?.name}
+              required
+              className="input"
+            />
+          </Field>
+          <Field label="Liên kết">
+            <input
+              name="url"
+              defaultValue={editing?.url}
+              placeholder="/products"
+              className="input"
+            />
+          </Field>
+          <Field label="Menu cha">
+            <select
+              name="parent_id"
+              defaultValue={editing?.parent_id ?? ""}
+              className="input"
+            >
+              <option value="">-- Không (menu cấp 1) --</option>
+              {list
+                .filter((m) => !m.parent_id)
+                .map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+            </select>
+          </Field>
+          <Field label="Thứ tự">
+            <input
+              type="number"
+              name="sort_order"
+              defaultValue={editing?.sort_order ?? 0}
+              className="input"
+            />
+          </Field>
+          <input type="hidden" name="position" value={position} />
+          <div className="flex gap-2">
+            <button className="btn">
+              {editing ? "Cập nhật" : "Thêm mới"}
+            </button>
+            {editing && (
+              <Link
+                href={`/admin/menus?position=${position}`}
+                className="btn-outline"
+              >
+                Hủy
+              </Link>
+            )}
+          </div>
+        </DemoForm>
+
+        <Table
+          headers={["Thứ tự", "Tên", "Liên kết", "Trạng thái", "Thao tác"]}
+        >
+          {list.map((m) => (
+            <tr key={m.id}>
+              <td>{m.sort_order}</td>
+              <td className="font-medium">
+                {m.parent_id ? "— " : ""}
+                {m.name}
+              </td>
+              <td>{m.url}</td>
+              <td>
+                <StatusBadge status={m.is_active} />
+              </td>
+              <td className="space-x-3">
+                <Link
+                  href={`/admin/menus?position=${position}&edit=${m.id}`}
+                  className="text-brand"
+                >
+                  Sửa
+                </Link>
+                <button className="text-accent">Xóa</button>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      </div>
     </div>
   );
 }

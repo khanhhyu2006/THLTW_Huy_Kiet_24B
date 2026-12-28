@@ -49,7 +49,9 @@ class ProductRequest extends FormRequest
             'stock'       => ['sometimes', 'integer', 'min:0'],
             'material'    => ['sometimes', 'nullable', 'string', 'max:100'],
             'gender'      => ['sometimes', 'string', Rule::in(['nam', 'nu', 'unisex'])],
-            'thumbnail'   => ['sometimes', 'nullable', 'string', 'max:255'],
+            'thumbnail'   => $this->hasFile('thumbnail')
+                ? ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']
+                : ['sometimes', 'nullable', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
             'is_featured' => ['sometimes', 'boolean'],
             'status'      => ['sometimes', 'boolean'],
@@ -86,7 +88,9 @@ class ProductRequest extends FormRequest
             'stock.min'            => 'Số lượng tồn kho không được âm.',
             'material.max'         => 'Chất liệu tối đa 100 ký tự.',
             'gender.in'            => 'Giới tính chỉ nhận một trong các giá trị: nam, nu, unisex.',
-            'thumbnail.max'        => 'Đường dẫn ảnh đại diện tối đa 255 ký tự.',
+            'thumbnail.image'      => 'File tải lên phải là hình ảnh.',
+            'thumbnail.mimes'      => 'Ảnh chỉ hỗ trợ định dạng jpg, jpeg, png, webp.',
+            'thumbnail.max'        => 'Ảnh đại diện tối đa 2MB (hoặc đường dẫn tối đa 255 ký tự).',
             'is_featured.boolean'  => 'Trạng thái nổi bật chỉ nhận 0 hoặc 1.',
             'status.boolean'       => 'Trạng thái chỉ nhận 0 hoặc 1.',
         ];
